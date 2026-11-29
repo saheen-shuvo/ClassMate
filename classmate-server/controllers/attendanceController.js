@@ -102,7 +102,7 @@ const getScheduleAttendance = async (req, res) => {
       name: student.name || student.fullName || "",
       studentId: student.studentId || "",
       email: student.email || "",
-      status: attendanceMap.get(String(student._id)) || "present",
+      status: attendanceMap.get(String(student._id)) || "unmarked",
     }));
 
     res.status(200).json({
