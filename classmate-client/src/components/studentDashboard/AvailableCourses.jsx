@@ -141,7 +141,7 @@ export default function AvailableCourses() {
                   <span className="text-[11px] text-slate-500">{course.enrollmentCount} enrolled</span>
                   <div className="flex gap-2">
                     <button onClick={() => setSelectedCourse(course)} className="rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 hover:bg-slate-50">Details</button>
-                    {!course.enrollmentStatus && <button onClick={() => submitRequest(course)} disabled={requestingId === course._id} className="rounded-lg bg-blue-600 px-3 py-2 text-[10px] font-bold text-white hover:bg-blue-700 disabled:opacity-50">{requestingId === course._id ? "Submitting..." : "Request enrollment"}</button>}
+                    {(!course.enrollmentStatus || course.enrollmentStatus === "rejected") && <button onClick={() => submitRequest(course)} disabled={requestingId === course._id} className="rounded-lg bg-blue-600 px-3 py-2 text-[10px] font-bold text-white hover:bg-blue-700 disabled:opacity-50">{requestingId === course._id ? "Submitting..." : "Request enrollment"}</button>}
                   </div>
                 </div>
               </article>
@@ -172,7 +172,7 @@ export default function AvailableCourses() {
             {selectedCourse.description && <p className="mt-5 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">{selectedCourse.description}</p>}
             <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-4">
               <button onClick={() => setSelectedCourse(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">Close</button>
-              {!selectedCourse.enrollmentStatus && <button onClick={() => submitRequest(selectedCourse)} disabled={requestingId === selectedCourse._id} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{requestingId === selectedCourse._id ? "Submitting..." : "Request enrollment"}</button>}
+              {(!selectedCourse.enrollmentStatus || selectedCourse.enrollmentStatus === "rejected") && <button onClick={() => submitRequest(selectedCourse)} disabled={requestingId === selectedCourse._id} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{requestingId === selectedCourse._id ? "Submitting..." : "Request enrollment"}</button>}
               <span className={`rounded-full px-3 py-2 text-[10px] font-bold ${statusDetails[selectedCourse.enrollmentStatus || "not-requested"].style}`}>{statusDetails[selectedCourse.enrollmentStatus || "not-requested"].label}</span>
             </div>
           </section>

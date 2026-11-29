@@ -4,15 +4,35 @@ const { addStudentToCourse } = require("./courseController");
 
 const REQUESTS = "enrollmentRequests";
 const NOTIFICATIONS = "notifications";
+const LEGACY_REQUEST_INDEX = "unique_student_course_request";
+const PENDING_REQUEST_INDEX = "unique_pending_student_course_request";
 
 const ensureEnrollmentIndexes = async () => {
   const db = getDB();
+  const requests = db.collection(REQUESTS);
+  await requests.createIndex(
+    { studentId: 1, courseId: 1, status: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { status: "pending" },
+      name: PENDING_REQUEST_INDEX,
+    },
+  );
+  const indexes = await requests.listIndexes().toArray();
+  const legacyIndexes = indexes.filter((index) =>
+    index.unique &&
+      !index.partialFilterExpression &&
+      (index.name === LEGACY_REQUEST_INDEX ||
+        (Object.keys(index.key).length === 2 &&
+          index.key.studentId === 1 &&
+          index.key.courseId === 1)),
+  );
+  for (const index of legacyIndexes) {
+    await requests.dropIndex(index.name);
+  }
+
   await Promise.all([
-    db.collection(REQUESTS).createIndex(
-      { studentId: 1, courseId: 1 },
-      { unique: true, name: "unique_student_course_request" },
-    ),
-    db.collection(REQUESTS).createIndex({ status: 1, createdAt: -1 }),
+    requests.createIndex({ status: 1, createdAt: -1 }),
     db.collection(NOTIFICATIONS).createIndex(
       { recipientId: 1, requestId: 1, type: 1 },
       { unique: true, name: "unique_request_notification" },
@@ -87,14 +107,19 @@ const getAvailableCourses = async (req, res) => {
         semester: 1,
         courseCode: 1,
       }).toArray(),
-      db.collection(REQUESTS).find({ studentId: studentObjectId }).toArray(),
+      db.collection(REQUESTS).find({ studentId: studentObjectId }).sort({ createdAt: -1 }).toArray(),
     ]);
     const facultyIds = [...new Set(courses.map((course) => course.facultyId).filter(Boolean).map(String))].map(userId);
     const faculty = facultyIds.length
       ? await db.collection("users").find({ _id: { $in: facultyIds } }).toArray()
       : [];
     const facultyMap = new Map(faculty.map((member) => [String(member._id), member]));
-    const requestMap = new Map(requests.map((request) => [String(request.courseId), request]));
+    const requestMap = new Map();
+    for (const request of requests) {
+      if (!requestMap.has(String(request.courseId))) {
+        requestMap.set(String(request.courseId), request);
+      }
+    }
 
     res.status(200).json(courses.map((course) => {
       const request = requestMap.get(String(course._id));
@@ -173,6 +198,17 @@ const createEnrollmentRequest = async (req, res) => {
       const course = await db.collection("courses").findOne({ _id: courseObjectId }, { session });
       if (!course) throw createHttpError(404, "Course not found.");
       if (course.status !== "active") throw createHttpError(409, "Students can only request active courses.");
+      const previousRequest = await db.collection(REQUESTS).findOne({
+        studentId: studentObjectId,
+        courseId: courseObjectId,
+        status: { $in: ["pending", "approved"] },
+      }, { session });
+      if (previousRequest?.status === "pending") {
+        throw createHttpError(409, "You already have a pending request for this course.");
+      }
+      if (previousRequest?.status === "approved") {
+        throw createHttpError(409, "Your enrollment request for this course was already approved.");
+      }
       if ((course.studentIds || []).some((id) => String(id) === req.user._id)) {
         throw createHttpError(409, "You are already enrolled in this course.");
       }
