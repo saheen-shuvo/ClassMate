@@ -25,12 +25,15 @@ import {
   ShieldCheck,
   Mail,
   Clock,
+  ClipboardCheck,
 } from "lucide-react";
 import Swal from "sweetalert2";
+import NotificationCenter from "@/components/shared/NotificationCenter";
 import AcademicCalendar from "@/components/shared/AcademicCalendar";
 import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import AnnouncementManagement from "@/components/admin/AnnouncementManagement";
 import CourseManagement from "@/components/admin/CourseManagement";
+import EnrollmentRequests from "@/components/admin/EnrollmentRequests";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import PresentationComponent from "@/components/crDashboard/Presentation";
 import {
@@ -76,6 +79,9 @@ export default function AdminDashboardPage() {
   const [userForm, setUserForm] = useState(emptyUserForm);
   const [profileForm, setProfileForm] = useState({ name: "", studentId: "" });
   const [saving, setSaving] = useState(false);
+  const [requestToOpen, setRequestToOpen] = useState("");
+
+  const clearRequestToOpen = useCallback(() => setRequestToOpen(""), []);
 
   const loadData = useCallback(async () => {
     try {
@@ -104,7 +110,7 @@ export default function AdminDashboardPage() {
       .catch(() => { window.location.href = "/login"; });
 
     const hash = window.location.hash.replace("#", "");
-    if (["overview", "calendar", "courses", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "profile"].includes(hash))
+    if (["overview", "calendar", "courses", "enrollment-requests", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "profile"].includes(hash))
       setActivePage(hash);
   }, []);
 
@@ -221,6 +227,7 @@ export default function AdminDashboardPage() {
       { id: "overview", label: "Overview", icon: LayoutDashboard },
       { id: "calendar", label: "Academic Calendar", icon: CalendarDays },
       { id: "courses", label: "Course Management", icon: BookOpen },
+      { id: "enrollment-requests", label: "Enrollment Requests", icon: ClipboardCheck },
     ] },
     { title: "ADMINISTRATION", items: [
       { id: "users", label: "User Management", icon: Users },
@@ -295,7 +302,7 @@ export default function AdminDashboardPage() {
       <div className={`min-h-screen ${sidebarCollapsed ? "lg:ml-19" : "lg:ml-65"}`}>
         <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3"><button onClick={() => setMobileSidebarOpen(true)} className="rounded-lg p-2 lg:hidden" aria-label="Open sidebar"><Menu size={21}/></button><div><h1 className="text-base font-bold text-slate-900 sm:text-lg">{navGroups.flatMap(g=>g.items).find(i=>i.id===activePage)?.label || "Overview"}</h1><p className="hidden text-xs text-slate-400 sm:block">Administrator control center</p></div></div>
-          <div className="flex items-center gap-3"><div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 md:flex"><CalendarDays size={15} className="text-slate-400"/><span className="text-xs font-medium text-slate-600">{new Date().toLocaleDateString()}</span></div><span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700 sm:inline">ADMIN</span><div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{initials(user?.name)}</div></div>
+          <div className="flex items-center gap-3"><div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 md:flex"><CalendarDays size={15} className="text-slate-400"/><span className="text-xs font-medium text-slate-600">{new Date().toLocaleDateString()}</span></div><NotificationCenter onSelect={(notification) => { setRequestToOpen(notification.requestId || ""); navigate("enrollment-requests"); }} /><span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700 sm:inline">ADMIN</span><div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{initials(user?.name)}</div></div>
         </header>
 
         <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
@@ -317,6 +324,7 @@ export default function AdminDashboardPage() {
 
           {activePage === "calendar" && <AcademicCalendar role="admin" />}
           {activePage === "courses" && <CourseManagement users={users} />}
+          {activePage === "enrollment-requests" && <EnrollmentRequests requestId={requestToOpen} onRequestOpened={clearRequestToOpen} />}
           {activePage === "announcements" && <AnnouncementManagement />}
           {activePage === "assignments" && <AssignmentManagement />}
           {activePage === "notes" && <CourseNotesLibrary canManage />}

@@ -27,11 +27,14 @@ import {
   Megaphone,
 } from "lucide-react";
 import Swal from "sweetalert2";
+import NotificationCenter from "@/components/shared/NotificationCenter";
 import AcademicCalendar from "@/components/shared/AcademicCalendar";
 import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentList from "@/components/studentDashboard/AssignmentList";
 import StudentPresentations from "@/components/studentDashboard/Presentations";
+import AvailableCourses from "@/components/studentDashboard/AvailableCourses";
+import StudentEnrollmentRequests from "@/components/studentDashboard/EnrollmentRequests";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -125,6 +128,8 @@ export default function StudentDashboardPage() {
         { id: "overview", label: "Overview", icon: LayoutDashboard },
         { id: "calendar", label: "Academic Calendar", icon: CalendarDays },
         { id: "courses", label: "My Courses", icon: BookOpen },
+        { id: "available-courses", label: "Available Courses", icon: GraduationCap },
+        { id: "enrollment-requests", label: "Enrollment Requests", icon: ClipboardList },
         { id: "assignments", label: "Assignments", icon: ClipboardList },
         { id: "notes", label: "Course Notes", icon: FileText },
       ],
@@ -147,6 +152,8 @@ export default function StudentDashboardPage() {
     overview: "Student Overview",
     calendar: "Academic Calendar",
     courses: "My Courses",
+    "available-courses": "Available Courses",
+    "enrollment-requests": "Enrollment Requests",
     assignments: "Assignments",
     notes: "Course Notes",
     announcements: "Announcements",
@@ -363,12 +370,13 @@ export default function StudentDashboardPage() {
               <CalendarDays size={15} className="text-slate-400" />
               <span className="text-xs font-medium text-slate-600">Fall Semester 2026</span>
             </div>
+            <NotificationCenter onSelect={() => navigate("enrollment-requests")} />
             <button
               onClick={() => navigate("announcements")}
               className="relative rounded-xl p-2 text-slate-500 hover:bg-slate-100"
               aria-label="View announcements"
             >
-              <Bell size={19} />
+              <Megaphone size={19} />
               {announcements.length > 0 && (
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-blue-600" />
               )}
@@ -385,6 +393,8 @@ export default function StudentDashboardPage() {
             hidden={activePage !== "courses"}
             onCoursesChange={setEnrolledCourses}
           />
+          {activePage === "available-courses" && <AvailableCourses />}
+          {activePage === "enrollment-requests" && <StudentEnrollmentRequests />}
 
           {toast && (
             <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-700">

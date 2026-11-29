@@ -136,6 +136,15 @@ const ensureCourseIndexes = async () => {
   ]);
 };
 
+const addStudentToCourse = async (db, courseId, studentId, session) => {
+  const result = await db.collection(COLLECTION).updateOne(
+    { _id: courseId, status: "active", studentIds: { $ne: studentId } },
+    { $addToSet: { studentIds: studentId }, $set: { updatedAt: new Date() } },
+    session ? { session } : {},
+  );
+  return result.modifiedCount === 1;
+};
+
 const getCourses = async (req, res) => {
   try {
     const db = getDB();
@@ -349,11 +358,7 @@ const addCourseStudent = async (req, res) => {
     });
     if (!student) return res.status(400).json({ message: "Select an active student account." });
 
-    const result = await db.collection(COLLECTION).updateOne(
-      { _id, status: "active", studentIds: { $ne: student._id } },
-      { $addToSet: { studentIds: student._id }, $set: { updatedAt: new Date() } },
-    );
-    if (!result.modifiedCount) {
+    if (!(await addStudentToCourse(db, _id, student._id))) {
       return res.status(409).json({ message: "This student is already enrolled or the course became inactive." });
     }
     res.status(200).json({ message: "Student enrolled successfully." });
@@ -427,6 +432,7 @@ const deleteCourse = async (req, res) => {
 
 module.exports = {
   addCourseStudent,
+  addStudentToCourse,
   createCourse,
   deleteCourse,
   ensureCourseIndexes,

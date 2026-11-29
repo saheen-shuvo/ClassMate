@@ -28,4 +28,6 @@ const getDB = () => {
   return db;
 };
 
-module.exports = { connectDB, getDB };
+const getClient = () => client;
+
+module.exports = { connectDB, getClient, getDB };

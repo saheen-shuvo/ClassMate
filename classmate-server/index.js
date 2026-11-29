@@ -12,7 +12,10 @@ const announcementRoutes = require("./routes/announcementRoutes");
 const courseNoteRoutes = require("./routes/courseNoteRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const courseRoutes = require("./routes/courseRoutes");
+const enrollmentRequestRoutes = require("./routes/enrollmentRequestRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 const { ensureCourseIndexes } = require("./controllers/courseController");
+const { ensureEnrollmentIndexes } = require("./controllers/enrollmentRequestController");
 
 
 const app = express();
@@ -78,6 +81,8 @@ app.use("/api/announcements", announcementRoutes);
 app.use("/api/course-notes", courseNoteRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/courses", courseRoutes);
+app.use("/api/enrollment-requests", enrollmentRequestRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
   res.send("Express server is running!");
@@ -104,6 +109,7 @@ app.get("/test-db", async (req, res) => {
 const startServer = async () => {
   await connectDB();
   await ensureCourseIndexes();
+  await ensureEnrollmentIndexes();
 
   const PORT = process.env.PORT || 5001;
 
