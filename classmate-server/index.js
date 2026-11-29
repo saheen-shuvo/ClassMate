@@ -1,10 +1,14 @@
+
 require("dotenv").config();
 
 const express = require("express");
+const cors = require("cors");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
+
 const { connectDB, getDB } = require("./config/db");
 
+// Routes
 const presentationRoutes = require("./routes/presentationRoutes");
 const assignmentRoutes = require("./routes/assignmentRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -14,40 +18,58 @@ const adminRoutes = require("./routes/adminRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const enrollmentRequestRoutes = require("./routes/enrollmentRequestRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-const { ensureCourseIndexes } = require("./controllers/courseController");
-const { ensureEnrollmentIndexes } = require("./controllers/enrollmentRequestController");
+const classScheduleRoutes = require("./routes/classScheduleRoutes");
 
+// Controllers / Index Initializers
+const { ensureCourseIndexes } = require("./controllers/courseController");
+const {
+  ensureEnrollmentIndexes,
+} = require("./controllers/enrollmentRequestController");
+const {
+  ensureClassScheduleIndexes,
+} = require("./controllers/classScheduleController");
 
 const app = express();
-const cors = require("cors");
 
+// Production configuration
 if (process.env.NODE_ENV === "production") {
   if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is required in production.");
   }
+
   app.set("trust proxy", 1);
 }
+
+// CORS configuration
+const allowedOrigins = [
+  "http://localhost:3000",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      const allowedOrigins = [
-        "http://localhost:3000",
-        process.env.CLIENT_URL,
-      ].filter(Boolean);
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
       return callback(null, false);
     },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   }),
 );
+
+// Body parser
 app.use(express.json());
 
+// Session configuration
 app.use(
   session({
     name: "classmate.sid",
-    secret: process.env.SESSION_SECRET || "classmate-development-session-secret",
+    secret:
+      process.env.SESSION_SECRET ||
+      "classmate-development-session-secret",
     resave: false,
     saveUninitialized: false,
     store: MongoStore.MongoStore.create({
@@ -59,21 +81,35 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      sameSite:
+        process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   }),
 );
 
+// Request origin protection
 app.use((req, res, next) => {
-  if (!["POST", "PUT", "DELETE", "PATCH"].includes(req.method)) return next();
+  if (!["POST", "PUT", "DELETE", "PATCH"].includes(req.method)) {
+    return next();
+  }
+
   const origin = req.get("origin");
-  if (!origin) return next();
-  const allowedOrigins = ["http://localhost:3000", process.env.CLIENT_URL].filter(Boolean);
-  if (allowedOrigins.includes(origin)) return next();
-  return res.status(403).json({ message: "Request origin is not allowed." });
+
+  if (!origin) {
+    return next();
+  }
+
+  if (allowedOrigins.includes(origin)) {
+    return next();
+  }
+
+  return res.status(403).json({
+    message: "Request origin is not allowed.",
+  });
 });
 
+// API Routes
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/presentations", presentationRoutes);
 app.use("/api/auth", authRoutes);
@@ -84,38 +120,52 @@ app.use("/api/courses", courseRoutes);
 app.use("/api/enrollment-requests", enrollmentRequestRoutes);
 app.use("/api/notifications", notificationRoutes);
 
+// Faculty Class Schedule API
+app.use("/api/class-schedules", classScheduleRoutes);
+
+// Health check
 app.get("/", (req, res) => {
   res.send("Express server is running!");
 });
 
+// Database test
 app.get("/test-db", async (req, res) => {
   try {
     const db = getDB();
 
     await db.command({ ping: 1 });
 
-    res.json({
+    return res.json({
       message: "MongoDB is working!",
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Database test failed:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Database test failed",
     });
   }
 });
 
+// Start server
 const startServer = async () => {
-  await connectDB();
-  await ensureCourseIndexes();
-  await ensureEnrollmentIndexes();
+  try {
+    await connectDB();
 
-  const PORT = process.env.PORT || 5001;
+    // Initialize database indexes
+    await ensureCourseIndexes();
+    await ensureClassScheduleIndexes();
+    await ensureEnrollmentIndexes();
 
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+    const PORT = process.env.PORT || 5001;
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
 };
 
 startServer();
