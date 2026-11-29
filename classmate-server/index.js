@@ -19,15 +19,24 @@ const courseRoutes = require("./routes/courseRoutes");
 const enrollmentRequestRoutes = require("./routes/enrollmentRequestRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const classScheduleRoutes = require("./routes/classScheduleRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 
 // Controllers / Index Initializers
-const { ensureCourseIndexes } = require("./controllers/courseController");
+const {
+  ensureCourseIndexes,
+} = require("./controllers/courseController");
+
 const {
   ensureEnrollmentIndexes,
 } = require("./controllers/enrollmentRequestController");
+
 const {
   ensureClassScheduleIndexes,
 } = require("./controllers/classScheduleController");
+
+const {
+  ensureAttendanceIndexes,
+} = require("./controllers/attendanceController");
 
 const app = express();
 
@@ -123,6 +132,9 @@ app.use("/api/notifications", notificationRoutes);
 // Faculty Class Schedule API
 app.use("/api/class-schedules", classScheduleRoutes);
 
+// Faculty Attendance API
+app.use("/api/attendance", attendanceRoutes);
+
 // Health check
 app.get("/", (req, res) => {
   res.send("Express server is running!");
@@ -156,6 +168,7 @@ const startServer = async () => {
     await ensureCourseIndexes();
     await ensureClassScheduleIndexes();
     await ensureEnrollmentIndexes();
+    await ensureAttendanceIndexes();
 
     const PORT = process.env.PORT || 5001;
 
