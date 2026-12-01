@@ -24,12 +24,13 @@ const getResourceCounts = async (db, course) => {
       ...fields.flatMap((field) => labels.map((pattern) => ({ [field]: pattern }))),
     ],
   });
-  const [assignments, presentations, courseNotes] = await Promise.all([
+  const [assignments, presentations, courseNotes, questions] = await Promise.all([
     db.collection("assignments").countDocuments(queryFor(["course", "courseName"])),
     db.collection("presentations").countDocuments(queryFor(["course", "courseName"])),
     db.collection("courseNotes").countDocuments(queryFor(["course", "courseName"])),
+    db.collection("questions").countDocuments(queryFor([])),
   ]);
-  return { assignments, presentations, courseNotes };
+  return { assignments, presentations, courseNotes, questions };
 };
 
 const validateCourseDetails = (body = {}) => {
@@ -406,8 +407,8 @@ const deleteCourse = async (req, res) => {
 
     const resourceCounts = await getResourceCounts(db, course);
     const enrollmentCount = course.studentIds?.length || 0;
-    const { assignments, presentations, courseNotes } = resourceCounts;
-    if (assignments || presentations || courseNotes || enrollmentCount) {
+    const { assignments, presentations, courseNotes, questions } = resourceCounts;
+    if (assignments || presentations || courseNotes || questions || enrollmentCount) {
       return res.status(409).json({
         message: "This course has enrolled students or linked academic resources. Deactivate it instead of deleting it.",
         enrollmentCount,

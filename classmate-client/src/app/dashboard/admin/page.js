@@ -26,6 +26,7 @@ import {
   Mail,
   Clock,
   ClipboardCheck,
+  Brain,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import NotificationCenter from "@/components/shared/NotificationCenter";
@@ -35,6 +36,7 @@ import AnnouncementManagement from "@/components/admin/AnnouncementManagement";
 import CourseManagement from "@/components/admin/CourseManagement";
 import EnrollmentRequests from "@/components/admin/EnrollmentRequests";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
+import QuestionBank from "@/components/shared/QuestionBank";
 import PresentationComponent from "@/components/crDashboard/Presentation";
 import {
   getCurrentUser,
@@ -110,7 +112,7 @@ export default function AdminDashboardPage() {
       .catch(() => { window.location.href = "/login"; });
 
     const hash = window.location.hash.replace("#", "");
-    if (["overview", "calendar", "courses", "enrollment-requests", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "profile"].includes(hash))
+    if (["overview", "calendar", "courses", "enrollment-requests", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "quizzes", "profile"].includes(hash))
       setActivePage(hash);
   }, []);
 
@@ -240,6 +242,7 @@ export default function AdminDashboardPage() {
       { id: "assignments", label: "Assignments", icon: ClipboardList },
       { id: "notes", label: "Course Notes", icon: BookOpen },
       { id: "presentations", label: "Presentations", icon: Presentation },
+      { id: "quizzes", label: "Quiz Bank", icon: Brain },
       { id: "profile", label: "Profile", icon: UserRound },
     ] },
   ];
@@ -329,6 +332,7 @@ export default function AdminDashboardPage() {
           {activePage === "assignments" && <AssignmentManagement />}
           {activePage === "notes" && <CourseNotesLibrary canManage />}
           {activePage === "presentations" && <PresentationComponent dashboardPath="/dashboard/admin" />}
+          {activePage === "quizzes" && <QuestionBank role="admin" />}
 
           {["users","students","faculty","cr"].includes(activePage) && <section className="space-y-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 className="text-lg font-bold text-slate-900">{activePage==="users" ? "User Management" : activePage==="students" ? "Students" : activePage==="faculty" ? "Faculty" : "Class Representatives"}</h2><p className="mt-1 text-xs text-slate-500">Manage accounts stored in the MongoDB users collection.</p></div><button onClick={openCreate} className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700"><Plus size={15}/>Create account</button></div>

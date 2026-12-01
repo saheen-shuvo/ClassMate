@@ -33,6 +33,7 @@ import AcademicCalendar from "@/components/shared/AcademicCalendar";
 import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
+import QuestionBank from "@/components/shared/QuestionBank";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -933,32 +934,7 @@ export default function FacultyDashboardPage() {
           {/* Presentations */}
           {activePage === "presentations" && <PresentationComponent dashboardPath="/dashboard/faculty" />}
 
-          {/* Quiz Bank */}
-          {activePage === "quizzes" && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center sm:p-12">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                <Brain size={28} />
-              </div>
-
-              <h2 className="mt-5 text-lg font-bold text-slate-900">
-                Community Quiz Bank
-              </h2>
-
-              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-500">
-                Access and manage quiz questions contributed by your academic
-                community.
-              </p>
-
-              <button
-                onClick={() =>
-                  showToast("Quiz Bank integration is coming soon.")
-                }
-                className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700"
-              >
-                Explore Quiz Bank
-              </button>
-            </section>
-          )}
+          {activePage === "quizzes" && <QuestionBank role="faculty" />}
         </main>
       </div>
 
