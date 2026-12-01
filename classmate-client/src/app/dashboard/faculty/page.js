@@ -37,6 +37,7 @@ import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
+import ProfileAvatar from "@/components/shared/ProfileAvatar";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -374,9 +375,7 @@ export default function FacultyDashboardPage() {
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              {facultyName.charAt(0).toUpperCase()}
-            </div>
+            <ProfileAvatar role="faculty" size={36} />
 
             {!sidebarCollapsed && (
               <div className="min-w-0">
@@ -520,9 +519,7 @@ export default function FacultyDashboardPage() {
               )}
             </button>
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-sm font-bold text-blue-700">
-              F
-            </div>
+            <ProfileAvatar role="faculty" size={36} />
           </div>
         </header>
 

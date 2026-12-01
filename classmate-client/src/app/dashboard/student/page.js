@@ -39,6 +39,7 @@ import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
+import ProfileAvatar from "@/components/shared/ProfileAvatar";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -265,9 +266,7 @@ export default function StudentDashboardPage() {
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              {studentName.charAt(0).toUpperCase()}
-            </div>
+            <ProfileAvatar role="student" size={36} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold text-slate-800">{studentName}</p>
@@ -391,9 +390,7 @@ export default function StudentDashboardPage() {
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-blue-600" />
               )}
             </button>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-sm font-bold text-blue-700">
-              {studentName.charAt(0).toUpperCase()}
-            </div>
+            <ProfileAvatar role="student" size={36} />
           </div>
         </header>
 
@@ -686,9 +683,7 @@ export default function StudentDashboardPage() {
           {activePage === "profile" && (
             <section className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
               <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700">
-                  {studentName.charAt(0).toUpperCase()}
-                </div>
+                <ProfileAvatar role="student" size={56} />
                 <div>
                   <h2 className="text-base font-bold text-slate-900">{studentName}</h2>
                   <p className="mt-1 text-xs text-slate-500">Student Account</p>

@@ -43,6 +43,7 @@ import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
+import ProfileAvatar from "@/components/shared/ProfileAvatar";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -447,9 +448,7 @@ export default function CRDashboardPage() {
         {/* Profile */}
         <div className={`mx-3 mt-5 rounded-xl bg-slate-50 p-3 ${sidebarCollapsed ? "flex justify-center" : ""}`}>
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              {crName.charAt(0).toUpperCase()}
-            </div>
+            <ProfileAvatar role="cr" size={36} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold text-slate-800">{crName}</p>
@@ -569,9 +568,7 @@ export default function CRDashboardPage() {
               <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-blue-600" />
             </button>
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-sm font-bold text-blue-700">
-              S
-            </div>
+            <ProfileAvatar role="cr" size={36} />
           </div>
         </header>
 

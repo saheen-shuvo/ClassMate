@@ -8,6 +8,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser } from "@/lib/auth";
+import ProfileAvatar from "@/components/shared/ProfileAvatar";
 
 import logo from "../../../public/logo.png";
 
@@ -334,9 +335,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                   aria-label="Open account menu"
                   className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-3 transition hover:bg-slate-50"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
-                    {displayName.charAt(0).toUpperCase()}
-                  </span>
+                  <ProfileAvatar role={role} size={32} />
 
                   <span className="hidden max-w-24 truncate text-sm font-medium text-slate-700 sm:block">
                     {displayName}
