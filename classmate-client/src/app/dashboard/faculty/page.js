@@ -10,7 +10,6 @@ import {
   Bell,
   Presentation,
   ClipboardList,
-  ClipboardCheck,
   Brain,
   Menu,
   X,
@@ -35,7 +34,7 @@ import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
-import QuizSystem from "@/components/shared/QuizSystem";
+import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -233,8 +232,8 @@ export default function FacultyDashboardPage() {
         { id: "announcements", label: "Announcements", icon: Bell },
         { id: "presentations", label: "Presentations", icon: Presentation },
         { id: "assignments", label: "Assignments", icon: ClipboardList },
-        { id: "quizzes", label: "Quiz Bank", icon: Brain },
-        { id: "assessments", label: "Assessments", icon: ClipboardCheck },
+        { id: "quizzes", label: "Quiz Bank", icon: FileText },
+        { id: "question-bank", label: "Question Bank", icon: Brain },
       ],
     },
   ];
@@ -248,7 +247,7 @@ export default function FacultyDashboardPage() {
     announcements: "Announcements",
     presentations: "Presentation Topics",
     quizzes: "Quiz Bank",
-    assessments: "Assessments",
+    "question-bank": "Question Bank",
   };
 
   const stats = [
@@ -938,8 +937,8 @@ export default function FacultyDashboardPage() {
           {/* Presentations */}
           {activePage === "presentations" && <PresentationComponent dashboardPath="/dashboard/faculty" />}
 
-          {activePage === "quizzes" && <QuestionBank role="faculty" />}
-          {activePage === "assessments" && <QuizSystem role="faculty" />}
+          {activePage === "quizzes" && <QuizPapersLibrary role="faculty" />}
+          {activePage === "question-bank" && <QuestionBank role="faculty" />}
         </main>
       </div>
 

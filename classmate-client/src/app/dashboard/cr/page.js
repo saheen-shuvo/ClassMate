@@ -10,7 +10,6 @@ import {
   Bell,
   Presentation,
   ClipboardList,
-  ClipboardCheck,
   Brain,
   Menu,
   X,
@@ -41,7 +40,7 @@ import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
-import QuizSystem from "@/components/shared/QuizSystem";
+import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -58,7 +57,7 @@ const PAGE_TITLES = {
   announcements: "Announcements",
   presentations: "Presentations",
   quizzes: "Quiz Bank",
-  assessments: "Assessments",
+  "question-bank": "Question Bank",
 };
 
 const NAVIGATION = [
@@ -77,8 +76,8 @@ const NAVIGATION = [
       { id: "announcements", label: "Announcements", icon: Bell },
       { id: "presentations", label: "Presentations", icon: Presentation },
       { id: "assignments", label: "Assignments", icon: ClipboardList },
-      { id: "quizzes", label: "Quiz Bank", icon: Brain },
-      { id: "assessments", label: "Assessments", icon: ClipboardCheck },
+      { id: "quizzes", label: "Quiz Bank", icon: FileText },
+      { id: "question-bank", label: "Question Bank", icon: Brain },
     ],
   },
 ];
@@ -891,8 +890,8 @@ export default function CRDashboardPage() {
           {/* ───────── Presentations ───────── */}
           {activePage === "presentations" && <PresentationComponent />}
 
-          {activePage === "quizzes" && <QuestionBank role="cr" />}
-          {activePage === "assessments" && <QuizSystem role="cr" />}
+          {activePage === "quizzes" && <QuizPapersLibrary role="cr" />}
+          {activePage === "question-bank" && <QuestionBank role="cr" />}
         </main>
       </div>
 

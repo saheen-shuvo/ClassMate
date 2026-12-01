@@ -23,7 +23,6 @@ import {
   Home,
   GraduationCap,
   ClipboardList,
-  ClipboardCheck,
   Sparkles,
   Megaphone,
 } from "lucide-react";
@@ -37,7 +36,7 @@ import StudentPresentations from "@/components/studentDashboard/Presentations";
 import AvailableCourses from "@/components/studentDashboard/AvailableCourses";
 import StudentEnrollmentRequests from "@/components/studentDashboard/EnrollmentRequests";
 import QuestionBank from "@/components/shared/QuestionBank";
-import QuizSystem from "@/components/shared/QuizSystem";
+import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -142,8 +141,8 @@ export default function StudentDashboardPage() {
       items: [
         { id: "announcements", label: "Announcements", icon: Bell },
         { id: "presentations", label: "Presentations", icon: Presentation },
-        { id: "quizzes", label: "Quiz Bank", icon: Brain },
-        { id: "assessments", label: "Assessments", icon: ClipboardCheck },
+        { id: "quizzes", label: "Quiz Bank", icon: FileText },
+        { id: "question-bank", label: "Question Bank", icon: Brain },
       ],
     },
     {
@@ -163,6 +162,7 @@ export default function StudentDashboardPage() {
     announcements: "Announcements",
     presentations: "Presentations",
     quizzes: "Quiz Bank",
+    "question-bank": "Question Bank",
     profile: "My Profile",
   };
 
@@ -671,8 +671,8 @@ export default function StudentDashboardPage() {
             <StudentPresentations studentEmail={studentEmail} />
           )}
 
-          {activePage === "quizzes" && <QuestionBank role="student" />}
-          {activePage === "assessments" && <QuizSystem role="student" />}
+          {activePage === "quizzes" && <QuizPapersLibrary role="student" />}
+          {activePage === "question-bank" && <QuestionBank role="student" />}
 
           {/* Profile */}
           {activePage === "profile" && (

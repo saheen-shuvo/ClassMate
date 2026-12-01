@@ -21,7 +21,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const classScheduleRoutes = require("./routes/classScheduleRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const questionRoutes = require("./routes/questionRoutes");
-const quizRoutes = require("./routes/quizRoutes");
+const quizPaperRoutes = require("./routes/quizPaperRoutes");
 
 // Controllers / Index Initializers
 const {
@@ -45,9 +45,9 @@ const {
 } = require("./controllers/questionController");
 
 const {
-  ensureQuizIndexes,
-  startQuizExpiryWorker,
-} = require("./controllers/quizController");
+  ensureQuizPaperIndexes,
+  startQuizPaperCreditWorker,
+} = require("./controllers/quizPaperController");
 
 const app = express();
 
@@ -146,7 +146,7 @@ app.use("/api/class-schedules", classScheduleRoutes);
 // Faculty Attendance API
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/questions", questionRoutes);
-app.use("/api/quizzes", quizRoutes);
+app.use("/api/quiz-papers", quizPaperRoutes);
 
 // Health check
 app.get("/", (req, res) => {
@@ -183,8 +183,8 @@ const startServer = async () => {
     await ensureEnrollmentIndexes();
     await ensureAttendanceIndexes();
     await ensureQuestionIndexes();
-    await ensureQuizIndexes();
-    startQuizExpiryWorker();
+    await ensureQuizPaperIndexes();
+    startQuizPaperCreditWorker();
 
     const PORT = process.env.PORT || 5001;
 
