@@ -42,6 +42,7 @@ import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import PresentationComponent from "@/components/crDashboard/Presentation";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import { notificationTabForType } from "@/lib/notificationNavigation";
 import {
   getCurrentUser,
   logoutUser,
@@ -116,7 +117,7 @@ export default function AdminDashboardPage() {
       .catch(() => { window.location.href = "/login"; });
 
     const hash = window.location.hash.replace("#", "");
-    if (["overview", "calendar", "courses", "enrollment-requests", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "quizzes", "profile"].includes(hash))
+    if (["overview", "calendar", "courses", "attendance", "gradebook", "enrollment-requests", "users", "students", "faculty", "cr", "announcements", "assignments", "notes", "presentations", "quizzes", "question-bank", "profile"].includes(hash))
       setActivePage(hash);
   }, []);
 
@@ -309,7 +310,7 @@ export default function AdminDashboardPage() {
       <div className={`min-h-screen ${sidebarCollapsed ? "lg:ml-19" : "lg:ml-65"}`}>
         <header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3"><button onClick={() => setMobileSidebarOpen(true)} className="rounded-lg p-2 lg:hidden" aria-label="Open sidebar"><Menu size={21}/></button><div><h1 className="text-base font-bold text-slate-900 sm:text-lg">{navGroups.flatMap(g=>g.items).find(i=>i.id===activePage)?.label || "Overview"}</h1><p className="hidden text-xs text-slate-400 sm:block">Administrator control center</p></div></div>
-          <div className="flex items-center gap-3"><div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 md:flex"><CalendarDays size={15} className="text-slate-400"/><span className="text-xs font-medium text-slate-600">{new Date().toLocaleDateString()}</span></div><NotificationCenter onSelect={(notification) => { setRequestToOpen(notification.requestId || ""); navigate("enrollment-requests"); }} /><span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700 sm:inline">ADMIN</span><ProfileAvatar role="admin" size={36} /></div>
+          <div className="flex items-center gap-3"><div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 md:flex"><CalendarDays size={15} className="text-slate-400"/><span className="text-xs font-medium text-slate-600">{new Date().toLocaleDateString()}</span></div><NotificationCenter onSelect={(notification) => { const page = notification.requestId ? "enrollment-requests" : notificationTabForType(notification.type); if (!page) return false; if (notification.requestId) setRequestToOpen(notification.requestId); navigate(page); return true; }} /><span className="hidden rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700 sm:inline">ADMIN</span><ProfileAvatar role="admin" size={36} /></div>
         </header>
 
         <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">

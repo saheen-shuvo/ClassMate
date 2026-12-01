@@ -473,6 +473,7 @@ test("publishing requires a complete roster and published results can be reopene
   const assessmentId = new ObjectId();
   const studentId = new ObjectId();
   const course = { _id: courseId, status: "active", facultyId, studentIds: [studentId] };
+  const notifications = [];
   let currentAssessment = {
     _id: assessmentId,
     courseId,
@@ -511,7 +512,12 @@ test("publishing requires a complete roster and published results can be reopene
       }
       if (name === "courses") return { findOne: async () => course };
       if (name === "users") {
-        return { find: () => cursor([{ _id: studentId, name: "Student" }]) };
+        return { find: () => cursor([{ _id: studentId, name: "Student", role: "student" }]) };
+      }
+      if (name === "notifications") {
+        return {
+          updateOne: async (_filter, update) => notifications.push(update.$setOnInsert),
+        };
       }
       if (name === "gradebookMarks") return { find: () => cursor(marks) };
       throw new Error(`Unexpected collection: ${name}`);
@@ -540,6 +546,9 @@ test("publishing requires a complete roster and published results can be reopene
   assert.equal(published.statusCode, 200);
   assert.equal(published.body.assessment.status, "published");
   assert.equal(published.body.assessment.publishedBy, String(facultyId));
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].type, "results_published");
+  assert.equal(notifications[0].href, "/dashboard/student#gradebook");
 
   const reopened = response();
   await reopenAssessment({

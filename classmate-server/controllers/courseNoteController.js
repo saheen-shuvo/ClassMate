@@ -2,6 +2,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
+const { createNotifications } = require("../utils/notifications");
 const { UPLOAD_DIRECTORY } = require("../middleware/courseNoteUpload");
 const {
   canManageLegacyResource,
@@ -205,8 +206,28 @@ const createCourseNote = async (req, res) => {
 
     const result = await db.collection(COLLECTION).insertOne(note);
     inserted = true;
+    let notificationFailed = false;
+    try {
+      await createNotifications(db, {
+        recipientIds: (resolved.course.studentIds || []).filter(
+          (studentId) => String(studentId) !== req.user._id,
+        ),
+        type: "course_note_uploaded",
+        eventId: result.insertedId,
+        title: "New course note",
+        message: `${note.title} was uploaded for ${resolved.course.courseCode}.`,
+        tab: "notes",
+        createdAt: now,
+      });
+    } catch (error) {
+      console.error("Create course note notifications error:", error);
+      notificationFailed = true;
+    }
     res.status(201).json({
-      message: "Course note uploaded successfully.",
+      message: notificationFailed
+        ? "Course note uploaded, but student notifications could not be delivered."
+        : "Course note uploaded successfully.",
+      notificationFailed,
       note: serializedNote({
         ...note,
         _id: result.insertedId,

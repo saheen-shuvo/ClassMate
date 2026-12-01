@@ -1,5 +1,6 @@
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
+const { createNotifications } = require("../utils/notifications");
 const {
   canViewCourseRecord,
   courseIdsForUser,
@@ -235,8 +236,29 @@ const saveCourseAttendance = async (req, res) => {
       session = { ...newSession, _id: insertedId };
     }
 
+    let notificationFailed = false;
+    if (!existing || existing.status !== "finalized") {
+      try {
+        await createNotifications(db, {
+          recipientIds: enrolledStudents.map((student) => student._id),
+          type: "attendance_finalized",
+          eventId: session._id,
+          title: "Attendance finalized",
+          message: `Attendance for ${course.courseCode} on ${date} is available.`,
+          tab: "attendance",
+          createdAt: session.finalizedAt || now,
+        });
+      } catch (error) {
+        console.error("Create attendance notifications error:", error);
+        notificationFailed = true;
+      }
+    }
+
     res.status(200).json({
-      message: existing ? "Attendance updated successfully." : "Attendance finalized successfully.",
+      message: notificationFailed
+        ? "Attendance saved, but student notifications could not be delivered."
+        : existing ? "Attendance updated successfully." : "Attendance finalized successfully.",
+      notificationFailed,
       session: serializeSession(session, course, enrolledStudents),
     });
   } catch (error) {

@@ -58,6 +58,8 @@ const {
   startQuizPaperCreditWorker,
 } = require("./controllers/quizPaperController");
 
+const { ensureNotificationIndexes } = require("./utils/notifications");
+
 const app = express();
 
 // Production configuration
@@ -191,6 +193,7 @@ const startServer = async () => {
     await ensureCourseIndexes();
     await ensureClassScheduleIndexes();
     await ensureEnrollmentIndexes();
+    await ensureNotificationIndexes();
     await ensureAttendanceIndexes();
     await ensureCourseAttendanceIndexes();
     await ensureGradebookIndexes();

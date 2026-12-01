@@ -1,6 +1,7 @@
 
 const { getDB } = require("../config/db");
 const { ObjectId } = require("mongodb");
+const { createNotifications } = require("../utils/notifications");
 const {
   canManageLegacyResource,
   canManageLinkedCourse,
@@ -81,9 +82,27 @@ const createAssignment = async (req, res) => {
     };
 
     const result = await db.collection(COLLECTION).insertOne(assignment);
+    let notificationFailed = false;
+    try {
+      await createNotifications(db, {
+        recipientIds: resolved.course.studentIds || [],
+        type: "assignment_created",
+        eventId: result.insertedId,
+        title: "New assignment",
+        message: `${assignment.title} is available for ${resolved.course.courseCode}.`,
+        tab: "assignments",
+        createdAt: assignment.createdAt,
+      });
+    } catch (error) {
+      console.error("Create assignment notifications error:", error);
+      notificationFailed = true;
+    }
 
     res.status(201).json({
-      message: "Assignment created successfully.",
+      message: notificationFailed
+        ? "Assignment created, but student notifications could not be delivered."
+        : "Assignment created successfully.",
+      notificationFailed,
       assignment: { ...assignment, _id: result.insertedId },
     });
   } catch (error) {

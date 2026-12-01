@@ -86,10 +86,16 @@ test("assigned Faculty can finalize a complete course roster", async () => {
     studentIds,
   };
   let inserted;
+  const notifications = [];
   mockDb = {
     collection(name) {
       if (name === "courses") return { findOne: async () => course };
-      if (name === "users") return { find: () => cursor(studentIds.map((_id) => ({ _id }))) };
+      if (name === "users") return { find: () => cursor(studentIds.map((_id) => ({ _id, role: "student" }))) };
+      if (name === "notifications") {
+        return {
+          updateOne: async (_filter, update) => notifications.push(update.$setOnInsert),
+        };
+      }
       if (name === "courseAttendanceSessions") {
         return {
           findOne: async () => null,
@@ -120,6 +126,8 @@ test("assigned Faculty can finalize a complete course roster", async () => {
   assert.equal(res.body.session.summary.percentage, 50);
   assert.equal(inserted.records.length, 2);
   assert.equal(String(inserted.createdBy), String(facultyId));
+  assert.equal(notifications.length, studentIds.length);
+  assert.ok(notifications.every((item) => item.type === "attendance_finalized"));
 });
 
 test("CR cannot modify attendance even when assigned to the course", async () => {

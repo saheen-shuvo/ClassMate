@@ -2,8 +2,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, RefreshCw } from "lucide-react";
-import { getNotifications, markNotificationRead } from "@/lib/enrollmentStorage";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Bell, CheckCheck, RefreshCw } from "lucide-react";
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/lib/enrollmentStorage";
 
 const formatDate = (value) => {
   const date = value ? new Date(value) : null;
@@ -11,15 +17,17 @@ const formatDate = (value) => {
 };
 
 export default function NotificationCenter({ onSelect }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = useCallback(async (showLoading = true) => {
     try {
-      const data = await getNotifications();
+      if (showLoading) setLoading(true);
+      const data = await getNotifications({ page: 1, limit: 8 });
       setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
       setUnreadCount(Number(data.unreadCount) || 0);
       setError("");
@@ -32,6 +40,15 @@ export default function NotificationCenter({ onSelect }) {
 
   useEffect(() => {
     void loadNotifications();
+    const timer = window.setInterval(() => {
+      void loadNotifications(false);
+    }, 60_000);
+    const handleFocus = () => void loadNotifications(false);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [loadNotifications]);
 
   const selectNotification = async (notification) => {
@@ -48,7 +65,22 @@ export default function NotificationCenter({ onSelect }) {
       }
     }
     setOpen(false);
-    onSelect?.(notification);
+    const handled = onSelect?.(notification);
+    if (handled !== true && notification.href) {
+      router.push(notification.href);
+    }
+  };
+
+  const markAllRead = async () => {
+    try {
+      await markAllNotificationsRead();
+      const readAt = new Date().toISOString();
+      setNotifications((current) => current.map((item) => ({ ...item, readAt })));
+      setUnreadCount(0);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.message || "Could not update notifications.");
+    }
   };
 
   return (
@@ -70,9 +102,20 @@ export default function NotificationCenter({ onSelect }) {
         <section className="absolute right-0 top-full z-[90] mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="text-xs font-bold text-slate-900">Notifications</h2>
-            <button onClick={loadNotifications} aria-label="Refresh notifications" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={markAllRead}
+                disabled={!unreadCount}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-40"
+                aria-label="Mark all notifications as read"
+                title="Mark all as read"
+              >
+                <CheckCheck size={14} />
+              </button>
+              <button onClick={() => loadNotifications()} aria-label="Refresh notifications" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+                <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              </button>
+            </div>
           </div>
           {error && <p role="alert" className="px-4 py-3 text-xs text-rose-600">{error}</p>}
           {loading ? (
@@ -91,6 +134,7 @@ export default function NotificationCenter({ onSelect }) {
                         <span className="block text-xs font-bold text-slate-800">{notification.title}</span>
                         <span className="mt-1 block text-[11px] leading-relaxed text-slate-500">{notification.message}</span>
                         <span className="mt-1.5 block text-[10px] text-slate-400">{formatDate(notification.createdAt)}</span>
+                        {!notification.readAt && <span className="mt-1 inline-block text-[10px] font-semibold text-blue-700">Unread</span>}
                       </span>
                     </span>
                   </button>
@@ -100,6 +144,15 @@ export default function NotificationCenter({ onSelect }) {
           ) : !error ? (
             <p className="px-4 py-8 text-center text-xs text-slate-500">You are all caught up.</p>
           ) : null}
+          <div className="border-t border-slate-100 px-4 py-3 text-center">
+            <Link
+              href="/dashboard/notifications"
+              onClick={() => setOpen(false)}
+              className="text-xs font-semibold text-blue-700 hover:text-blue-800"
+            >
+              View notification history
+            </Link>
+          </div>
         </section>
       )}
     </div>

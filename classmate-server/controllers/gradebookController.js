@@ -4,6 +4,7 @@ const {
   canViewCourseRecord,
   courseIdsForUser,
 } = require("../utils/courseAccess");
+const { createNotifications } = require("../utils/notifications");
 
 const ASSESSMENTS = "gradebookAssessments";
 const MARKS = "gradebookMarks";
@@ -624,6 +625,16 @@ const publishAssessment = async (req, res) => {
         { session },
       );
       if (!result.modifiedCount) throw httpError(409, "Assessment changed; reload before publishing.");
+      await createNotifications(db, {
+        recipientIds: roster.map((student) => student._id),
+        type: "results_published",
+        eventId: `${loaded.assessment._id}:${(loaded.assessment.revision || 0) + 1}`,
+        title: "Results published",
+        message: `New results for ${loaded.course.courseCode} are available.`,
+        tab: "gradebook",
+        createdAt: now,
+        session,
+      });
       return db.collection(ASSESSMENTS).findOne(
         { _id: loaded.assessment._id },
         { session },

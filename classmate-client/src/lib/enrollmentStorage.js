@@ -38,11 +38,21 @@ export const reviewEnrollmentRequest = (id, status, reviewNote) =>
     body: JSON.stringify({ status, reviewNote }),
   });
 
-export const getNotifications = () =>
-  request("/api/notifications");
+export const getNotifications = ({ page, limit } = {}) => {
+  const query = new URLSearchParams();
+  if (page !== undefined) query.set("page", String(page));
+  if (limit !== undefined) query.set("limit", String(limit));
+  return request(`/api/notifications${query.size ? `?${query}` : ""}`);
+};
 
 export const markNotificationRead = (id) =>
   request(`/api/notifications/${encodeURIComponent(id)}/read`, {
+    method: "PATCH",
+    body: "{}",
+  });
+
+export const markAllNotificationsRead = () =>
+  request("/api/notifications/read-all", {
     method: "PATCH",
     body: "{}",
   });

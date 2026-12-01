@@ -1,9 +1,12 @@
 
 const { getDB } = require("../config/db");
 const { ObjectId } = require("mongodb");
+const { createNotifications } = require("../utils/notifications");
 
 const COLLECTION = "announcements";
 const PRIORITIES = ["High", "Medium", "Low"];
+const dashboardCourseLabel = (value) =>
+  new RegExp(`^\\s*${String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
 
 const validateAnnouncement = (body = {}) => {
   const { title, description, course, priority } = body;
@@ -87,9 +90,51 @@ const createAnnouncement = async (req, res) => {
 
     const db = getDB();
     const result = await db.collection(COLLECTION).insertOne(newAnnouncement);
+    let notificationFailed = false;
+    try {
+      const courseLabel = dashboardCourseLabel(details.course);
+      const courses = await db.collection("courses").find({
+        status: "active",
+        $or: [
+          { courseCode: courseLabel },
+          { title: courseLabel },
+          {
+            $expr: {
+              $regexMatch: {
+                input: { $concat: ["$courseCode", " - ", "$title"] },
+                regex: courseLabel.source,
+                options: "i",
+              },
+            },
+          },
+        ],
+      }).toArray();
+      if (courses.length) {
+        const recipientIds = courses.flatMap((course) => [
+          ...(course.studentIds || []),
+          course.facultyId,
+          course.crId,
+        ]).filter((id) => id && String(id) !== req.user._id);
+        await createNotifications(db, {
+          recipientIds,
+          type: "announcement_created",
+          eventId: result.insertedId,
+          title: "New course announcement",
+          message: `${details.title} was posted for ${details.course}.`,
+          tab: "announcements",
+          createdAt: now,
+        });
+      }
+    } catch (error) {
+      console.error("Create announcement notifications error:", error);
+      notificationFailed = true;
+    }
 
     res.status(201).json({
-      message: "Announcement published successfully.",
+      message: notificationFailed
+        ? "Announcement published, but course notifications could not be delivered."
+        : "Announcement published successfully.",
+      notificationFailed,
       announcement: {
         ...newAnnouncement,
         _id: result.insertedId,

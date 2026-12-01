@@ -44,6 +44,8 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import NotificationCenter from "@/components/shared/NotificationCenter";
+import { notificationTabForType } from "@/lib/notificationNavigation";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -563,10 +565,12 @@ export default function CRDashboardPage() {
               <span className="text-xs font-medium text-slate-600">Fall Semester 2026</span>
             </div>
 
-            <button className="relative rounded-xl p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">
-              <Bell size={19} />
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-blue-600" />
-            </button>
+            <NotificationCenter onSelect={(notification) => {
+              const page = notificationTabForType(notification.type);
+              if (!page) return false;
+              navigate(page);
+              return true;
+            }} />
 
             <ProfileAvatar role="cr" size={36} />
           </div>

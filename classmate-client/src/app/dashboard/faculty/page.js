@@ -38,6 +38,8 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import NotificationCenter from "@/components/shared/NotificationCenter";
+import { notificationTabForType } from "@/lib/notificationNavigation";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -94,6 +96,13 @@ export default function FacultyDashboardPage() {
   useEffect(() => {
     fetchAnnouncements();
   }, [fetchAnnouncements]);
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (["overview", "calendar", "courses", "attendance", "gradebook", "notes", "announcements", "presentations", "assignments", "quizzes", "question-bank"].includes(hash)) {
+      setActivePage(hash);
+    }
+  }, []);
 
   useEffect(() => {
     getCurrentUser()
@@ -509,15 +518,12 @@ export default function FacultyDashboardPage() {
               </span>
             </div>
 
-            <button
-              onClick={() => navigate("announcements")}
-              className="relative rounded-xl p-2 text-slate-500 hover:bg-slate-100"
-            >
-              <Bell size={19} />
-              {announcements.length > 0 && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-blue-600" />
-              )}
-            </button>
+            <NotificationCenter onSelect={(notification) => {
+              const page = notificationTabForType(notification.type);
+              if (!page) return false;
+              navigate(page);
+              return true;
+            }} />
 
             <ProfileAvatar role="faculty" size={36} />
           </div>

@@ -40,6 +40,7 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import { notificationTabForType } from "@/lib/notificationNavigation";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -76,6 +77,13 @@ export default function StudentDashboardPage() {
       .catch(() => {
         window.location.href = "/login";
       });
+  }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (["overview", "calendar", "courses", "available-courses", "enrollment-requests", "assignments", "attendance", "gradebook", "notes", "announcements", "presentations", "quizzes", "question-bank", "profile"].includes(hash)) {
+      setActivePage(hash);
+    }
   }, []);
 
   const fetchAnnouncements = useCallback(async () => {
@@ -379,7 +387,12 @@ export default function StudentDashboardPage() {
               <CalendarDays size={15} className="text-slate-400" />
               <span className="text-xs font-medium text-slate-600">Fall Semester 2026</span>
             </div>
-            <NotificationCenter onSelect={() => navigate("enrollment-requests")} />
+            <NotificationCenter onSelect={(notification) => {
+              const page = notificationTabForType(notification.type);
+              if (!page) return false;
+              navigate(page);
+              return true;
+            }} />
             <button
               onClick={() => navigate("announcements")}
               className="relative rounded-xl p-2 text-slate-500 hover:bg-slate-100"

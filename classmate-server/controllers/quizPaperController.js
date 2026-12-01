@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
+const { createNotifications } = require("../utils/notifications");
 const { UPLOAD_DIRECTORY } = require("../middleware/quizPaperUpload");
 const {
   canReadLinkedCourse,
@@ -427,6 +428,12 @@ const moderateQuizPaper = async (req, res) => {
 
   try {
     const db = getDB();
+    const paperId = toObjectId(req.params.id);
+    const pendingPaper = await db.collection(UPLOADS).findOne(
+      { _id: paperId, status: "pending" },
+      { projection: { uploadedBy: 1 } },
+    );
+    if (!pendingPaper) return res.status(404).json({ message: "Pending quiz paper not found." });
     const now = new Date();
     const update = {
       status,
@@ -437,10 +444,27 @@ const moderateQuizPaper = async (req, res) => {
       creditState: status === "approved" ? "pending" : "none",
     };
     const result = await db.collection(UPLOADS).updateOne(
-      { _id: toObjectId(req.params.id), status: "pending" },
+      { _id: paperId, status: "pending" },
       { $set: update },
     );
     if (!result.modifiedCount) return res.status(404).json({ message: "Pending quiz paper not found." });
+    let notificationFailed = false;
+    try {
+      await createNotifications(db, {
+        recipientIds: [pendingPaper.uploadedBy?._id],
+        type: `quiz_paper_${status}`,
+        eventId: paperId,
+        title: `Quiz paper ${status}`,
+        message: status === "approved"
+          ? "Your quiz paper upload was approved and is now available in the library."
+          : "Your quiz paper upload was rejected. Review its status in your Quiz Bank uploads.",
+        tab: "quizzes",
+        createdAt: now,
+      });
+    } catch (error) {
+      console.error("Create quiz paper moderation notification error:", error);
+      notificationFailed = true;
+    }
     if (status === "approved") {
       try {
         await awardCreditsForUpload(toObjectId(req.params.id));
@@ -449,7 +473,12 @@ const moderateQuizPaper = async (req, res) => {
         return res.status(500).json({ message: "Paper approved, but credit processing is pending and will be retried." });
       }
     }
-    return res.status(200).json({ message: `Quiz paper ${status}.` });
+    return res.status(200).json({
+      message: notificationFailed
+        ? `Quiz paper ${status}, but the uploader could not be notified.`
+        : `Quiz paper ${status}.`,
+      notificationFailed,
+    });
   } catch (error) {
     console.error("Moderate quiz paper error:", error);
     return res.status(500).json({ message: "Failed to review quiz paper." });

@@ -31,14 +31,7 @@ const ensureEnrollmentIndexes = async () => {
     await requests.dropIndex(index.name);
   }
 
-  await Promise.all([
-    requests.createIndex({ status: 1, createdAt: -1 }),
-    db.collection(NOTIFICATIONS).createIndex(
-      { recipientId: 1, requestId: 1, type: 1 },
-      { unique: true, name: "unique_request_notification" },
-    ),
-    db.collection(NOTIFICATIONS).createIndex({ recipientId: 1, createdAt: -1 }),
-  ]);
+  await requests.createIndex({ status: 1, createdAt: -1 });
 };
 
 const createHttpError = (status, message) => Object.assign(new Error(message), { status });
@@ -238,6 +231,7 @@ const createEnrollmentRequest = async (req, res) => {
           type: "enrollment_request_submitted",
           title: "New enrollment request",
           message: `${student?.name || "A student"} requested ${course.courseCode} — ${course.title}.`,
+          href: "/dashboard/admin#enrollment-requests",
           courseId: courseObjectId,
           readAt: null,
           createdAt: now,
@@ -322,6 +316,7 @@ const reviewEnrollmentRequest = async (req, res) => {
         message: status === "approved"
           ? `${course.courseCode} — ${course.title} was approved.`
           : `${course?.courseCode || "Your requested course"} was not approved.`,
+        href: "/dashboard/student#enrollment-requests",
         courseId: request.courseId,
         readAt: null,
         createdAt: reviewedAt,
