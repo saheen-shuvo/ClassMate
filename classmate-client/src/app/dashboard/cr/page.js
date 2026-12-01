@@ -10,6 +10,7 @@ import {
   Bell,
   Presentation,
   ClipboardList,
+  ClipboardCheck,
   Brain,
   Menu,
   X,
@@ -40,6 +41,7 @@ import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
+import QuizSystem from "@/components/shared/QuizSystem";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -56,6 +58,7 @@ const PAGE_TITLES = {
   announcements: "Announcements",
   presentations: "Presentations",
   quizzes: "Quiz Bank",
+  assessments: "Assessments",
 };
 
 const NAVIGATION = [
@@ -75,6 +78,7 @@ const NAVIGATION = [
       { id: "presentations", label: "Presentations", icon: Presentation },
       { id: "assignments", label: "Assignments", icon: ClipboardList },
       { id: "quizzes", label: "Quiz Bank", icon: Brain },
+      { id: "assessments", label: "Assessments", icon: ClipboardCheck },
     ],
   },
 ];
@@ -888,6 +892,7 @@ export default function CRDashboardPage() {
           {activePage === "presentations" && <PresentationComponent />}
 
           {activePage === "quizzes" && <QuestionBank role="cr" />}
+          {activePage === "assessments" && <QuizSystem role="cr" />}
         </main>
       </div>
 

@@ -10,6 +10,7 @@ import {
   Bell,
   Presentation,
   ClipboardList,
+  ClipboardCheck,
   Brain,
   Menu,
   X,
@@ -34,6 +35,7 @@ import CourseNotesLibrary from "@/components/shared/CourseNotesLibrary";
 import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
+import QuizSystem from "@/components/shared/QuizSystem";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -232,6 +234,7 @@ export default function FacultyDashboardPage() {
         { id: "presentations", label: "Presentations", icon: Presentation },
         { id: "assignments", label: "Assignments", icon: ClipboardList },
         { id: "quizzes", label: "Quiz Bank", icon: Brain },
+        { id: "assessments", label: "Assessments", icon: ClipboardCheck },
       ],
     },
   ];
@@ -245,6 +248,7 @@ export default function FacultyDashboardPage() {
     announcements: "Announcements",
     presentations: "Presentation Topics",
     quizzes: "Quiz Bank",
+    assessments: "Assessments",
   };
 
   const stats = [
@@ -935,6 +939,7 @@ export default function FacultyDashboardPage() {
           {activePage === "presentations" && <PresentationComponent dashboardPath="/dashboard/faculty" />}
 
           {activePage === "quizzes" && <QuestionBank role="faculty" />}
+          {activePage === "assessments" && <QuizSystem role="faculty" />}
         </main>
       </div>
 
