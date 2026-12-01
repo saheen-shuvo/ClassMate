@@ -37,6 +37,7 @@ import AvailableCourses from "@/components/studentDashboard/AvailableCourses";
 import StudentEnrollmentRequests from "@/components/studentDashboard/EnrollmentRequests";
 import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
+import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -133,6 +134,7 @@ export default function StudentDashboardPage() {
         { id: "available-courses", label: "Available Courses", icon: GraduationCap },
         { id: "enrollment-requests", label: "Enrollment Requests", icon: ClipboardList },
         { id: "assignments", label: "Assignments", icon: ClipboardList },
+        { id: "attendance", label: "Attendance", icon: ClipboardList },
         { id: "notes", label: "Course Notes", icon: FileText },
       ],
     },
@@ -158,6 +160,7 @@ export default function StudentDashboardPage() {
     "available-courses": "Available Courses",
     "enrollment-requests": "Enrollment Requests",
     assignments: "Assignments",
+    attendance: "Attendance",
     notes: "Course Notes",
     announcements: "Announcements",
     presentations: "Presentations",
@@ -612,6 +615,7 @@ export default function StudentDashboardPage() {
 
           {activePage === "calendar" && <AcademicCalendar role="student" />}
           {activePage === "assignments" && <AssignmentList />}
+          {activePage === "attendance" && <AttendanceManagement role="student" />}
 
           {/* Announcements */}
           {activePage === "announcements" && (

@@ -35,6 +35,7 @@ import MyCourses from "@/components/shared/MyCourses";
 import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
+import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -223,6 +224,7 @@ export default function FacultyDashboardPage() {
         { id: "overview", label: "Overview", icon: LayoutDashboard },
         { id: "calendar", label: "Academic Calendar", icon: CalendarDays },
         { id: "courses", label: "My Courses", icon: BookOpen },
+        { id: "attendance", label: "Attendance", icon: ClipboardList },
       ],
     },
     {
@@ -242,6 +244,7 @@ export default function FacultyDashboardPage() {
     overview: "Dashboard Overview",
     calendar: "Mini Academic Calendar",
     courses: "My Courses",
+    attendance: "Attendance",
     assignments: "Assignments",
     notes: "Course Notes",
     announcements: "Announcements",
@@ -932,6 +935,7 @@ export default function FacultyDashboardPage() {
 
           {/* Mini Academic Calendar */}
           {activePage === "calendar" && <AcademicCalendar role="faculty" />}
+          {activePage === "attendance" && <AttendanceManagement role="faculty" />}
           {activePage === "assignments" && <AssignmentManagement />}
 
           {/* Presentations */}

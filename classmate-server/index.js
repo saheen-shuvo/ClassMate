@@ -41,6 +41,10 @@ const {
 } = require("./controllers/attendanceController");
 
 const {
+  ensureCourseAttendanceIndexes,
+} = require("./controllers/courseAttendanceController");
+
+const {
   ensureQuestionIndexes,
 } = require("./controllers/questionController");
 
@@ -182,6 +186,7 @@ const startServer = async () => {
     await ensureClassScheduleIndexes();
     await ensureEnrollmentIndexes();
     await ensureAttendanceIndexes();
+    await ensureCourseAttendanceIndexes();
     await ensureQuestionIndexes();
     await ensureQuizPaperIndexes();
     startQuizPaperCreditWorker();
