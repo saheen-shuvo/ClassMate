@@ -20,6 +20,7 @@ const enrollmentRequestRoutes = require("./routes/enrollmentRequestRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const classScheduleRoutes = require("./routes/classScheduleRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
+const gradebookRoutes = require("./routes/gradebookRoutes");
 const questionRoutes = require("./routes/questionRoutes");
 const quizPaperRoutes = require("./routes/quizPaperRoutes");
 
@@ -43,6 +44,10 @@ const {
 const {
   ensureCourseAttendanceIndexes,
 } = require("./controllers/courseAttendanceController");
+
+const {
+  ensureGradebookIndexes,
+} = require("./controllers/gradebookController");
 
 const {
   ensureQuestionIndexes,
@@ -149,6 +154,7 @@ app.use("/api/class-schedules", classScheduleRoutes);
 
 // Faculty Attendance API
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/gradebook", gradebookRoutes);
 app.use("/api/questions", questionRoutes);
 app.use("/api/quiz-papers", quizPaperRoutes);
 
@@ -187,6 +193,7 @@ const startServer = async () => {
     await ensureEnrollmentIndexes();
     await ensureAttendanceIndexes();
     await ensureCourseAttendanceIndexes();
+    await ensureGradebookIndexes();
     await ensureQuestionIndexes();
     await ensureQuizPaperIndexes();
     startQuizPaperCreditWorker();

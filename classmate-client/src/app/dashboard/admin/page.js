@@ -39,6 +39,7 @@ import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
+import Gradebook from "@/components/shared/Gradebook";
 import PresentationComponent from "@/components/crDashboard/Presentation";
 import {
   getCurrentUser,
@@ -232,6 +233,7 @@ export default function AdminDashboardPage() {
       { id: "calendar", label: "Academic Calendar", icon: CalendarDays },
       { id: "courses", label: "Course Management", icon: BookOpen },
       { id: "attendance", label: "Attendance", icon: ClipboardCheck },
+      { id: "gradebook", label: "Gradebook", icon: ClipboardList },
       { id: "enrollment-requests", label: "Enrollment Requests", icon: ClipboardCheck },
     ] },
     { title: "ADMINISTRATION", items: [
@@ -332,6 +334,7 @@ export default function AdminDashboardPage() {
           {activePage === "calendar" && <AcademicCalendar role="admin" />}
           {activePage === "courses" && <CourseManagement users={users} />}
           {activePage === "attendance" && <AttendanceManagement role="admin" />}
+          {activePage === "gradebook" && <Gradebook role="admin" />}
           {activePage === "enrollment-requests" && <EnrollmentRequests requestId={requestToOpen} onRequestOpened={clearRequestToOpen} />}
           {activePage === "announcements" && <AnnouncementManagement />}
           {activePage === "assignments" && <AssignmentManagement />}

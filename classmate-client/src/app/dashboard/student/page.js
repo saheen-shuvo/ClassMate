@@ -38,6 +38,7 @@ import StudentEnrollmentRequests from "@/components/studentDashboard/EnrollmentR
 import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
+import Gradebook from "@/components/shared/Gradebook";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
@@ -135,6 +136,7 @@ export default function StudentDashboardPage() {
         { id: "enrollment-requests", label: "Enrollment Requests", icon: ClipboardList },
         { id: "assignments", label: "Assignments", icon: ClipboardList },
         { id: "attendance", label: "Attendance", icon: ClipboardList },
+        { id: "gradebook", label: "Gradebook", icon: ClipboardList },
         { id: "notes", label: "Course Notes", icon: FileText },
       ],
     },
@@ -161,6 +163,7 @@ export default function StudentDashboardPage() {
     "enrollment-requests": "Enrollment Requests",
     assignments: "Assignments",
     attendance: "Attendance",
+    gradebook: "Gradebook",
     notes: "Course Notes",
     announcements: "Announcements",
     presentations: "Presentations",
@@ -616,6 +619,7 @@ export default function StudentDashboardPage() {
           {activePage === "calendar" && <AcademicCalendar role="student" />}
           {activePage === "assignments" && <AssignmentList />}
           {activePage === "attendance" && <AttendanceManagement role="student" />}
+          {activePage === "gradebook" && <Gradebook role="student" />}
 
           {/* Announcements */}
           {activePage === "announcements" && (

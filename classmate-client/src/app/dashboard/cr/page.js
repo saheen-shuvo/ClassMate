@@ -42,6 +42,7 @@ import AssignmentManagement from "@/components/faculty/AssignmentManagement";
 import QuestionBank from "@/components/shared/QuestionBank";
 import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
+import Gradebook from "@/components/shared/Gradebook";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -54,6 +55,7 @@ const PAGE_TITLES = {
   calendar: "Academic Calendar",
   courses: "My Courses",
   attendance: "Attendance",
+  gradebook: "Gradebook",
   assignments: "Assignments",
   notes: "Course Notes",
   announcements: "Announcements",
@@ -70,6 +72,7 @@ const NAVIGATION = [
       { id: "calendar", label: "Academic Calendar", icon: CalendarDays },
       { id: "courses", label: "My Courses", icon: BookOpen },
       { id: "attendance", label: "Attendance", icon: ClipboardList },
+      { id: "gradebook", label: "Gradebook", icon: ClipboardList },
     ],
   },
   {
@@ -889,6 +892,7 @@ export default function CRDashboardPage() {
 
           {activePage === "calendar" && <AcademicCalendar role="cr" />}
           {activePage === "attendance" && <AttendanceManagement role="cr" />}
+          {activePage === "gradebook" && <Gradebook role="cr" />}
           {activePage === "assignments" && <AssignmentManagement />}
 
           {/* ───────── Presentations ───────── */}
