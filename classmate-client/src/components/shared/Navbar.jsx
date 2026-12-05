@@ -50,7 +50,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
     { label: "Features", href: "/#features" },
     { label: "About", href: "/#about" },
     { label: "How It Works", href: "/#how-it-works" },
-    { label: "Contact", href: "/#contact" },
+    { label: "FAQ", href: "/#faq" },
   ];
 
   // Links visible according to the logged-in user's role.
@@ -268,7 +268,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
               src={logo}
               alt=""
               width={38}
-              height={38}
+              height={31}
             />
 
             <span className="text-xl font-extrabold tracking-tight text-slate-900">
