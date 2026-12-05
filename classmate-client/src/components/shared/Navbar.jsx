@@ -13,11 +13,6 @@ import ProfileAvatar from "@/components/shared/ProfileAvatar";
 import logo from "../../../public/logo.png";
 
 import {
-  FiBookOpen,
-  FiFileText,
-  FiUsers,
-  FiBell,
-  FiLayers,
   FiUser,
   FiLogOut,
   FiSettings,
@@ -34,6 +29,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
   const [user, setUser] = useState(initialUser);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
 
   const userMenuRef = useRef(null);
 
@@ -49,39 +45,12 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
 
   const dashboardHref = dashboardPath[role] || "/dashboard";
 
-  // General navigation links.
   const navItems = [
-    {
-      label: "Home",
-      href: "/",
-      icon: FiLayout,
-    },
-    {
-      label: "Courses",
-      href: "/courses",
-      icon: FiBookOpen,
-    },
-    {
-      label: "Notes",
-      href: "/notes",
-      icon: FiFileText,
-    },
-    {
-      label: "Presentations",
-      href: "/presentation-topics",
-      icon: FiLayers,
-    },
-    {
-      label: "Announcements",
-      href: "/announcements",
-      icon: FiBell,
-    },
-    {
-      label: "Team Matcher",
-      href: "/team-matcher",
-      icon: FiUsers,
-      protected: true,
-    },
+    { label: "Home", href: "/" },
+    { label: "Features", href: "/#features" },
+    { label: "About", href: "/#about" },
+    { label: "How It Works", href: "/#how-it-works" },
+    { label: "Contact", href: "/#contact" },
   ];
 
   // Links visible according to the logged-in user's role.
@@ -160,6 +129,13 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
     };
   }, []);
 
+  useEffect(() => {
+    const syncActiveSection = () => setActiveSection(window.location.hash);
+    syncActiveSection();
+    window.addEventListener("hashchange", syncActiveSection);
+    return () => window.removeEventListener("hashchange", syncActiveSection);
+  }, []);
+
   // Close menus when navigating to another page.
   useEffect(() => {
     setMobileOpen(false);
@@ -199,24 +175,22 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
   };
 
   const isActive = (href) => {
-    if (href === "/") {
-      return pathname === "/";
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
+    if (pathname !== "/") return false;
+    if (href === "/") return activeSection === "";
+    return activeSection === href.slice(1);
   };
 
   const linkClass = (href) =>
-    `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `rounded-full px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
       isActive(href)
         ? "bg-indigo-50 text-indigo-700"
-        : "text-slate-600 hover:bg-slate-50 hover:text-indigo-700"
+        : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
     }`;
 
-  // Show only links available to the current account.
-  const visibleItems = navItems.filter(
-    (item) => !item.protected || Boolean(user)
-  );
+  const handleNavClick = (href) => {
+    closeMenus();
+    setActiveSection(href === "/" ? "" : href.slice(1));
+  };
 
   // Logout.
   const handleLogout = async () => {
@@ -278,50 +252,48 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
     user?.userName || user?.name || "My Account";
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <nav
+      aria-label="Primary navigation"
+      className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 shadow-sm shadow-slate-900/5 backdrop-blur-xl"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          {/* Logo */}
+        <div className="flex h-[72px] items-center justify-between gap-3">
           <Link
             href="/"
             onClick={closeMenus}
-            className="flex shrink-0 items-center gap-2"
+            aria-label="ClassMate home"
+            className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
             <Image
               src={logo}
-              alt="ClassMate"
-              width={36}
-              height={36}
-              priority
+              alt=""
+              width={38}
+              height={38}
             />
 
-            <span className="text-xl font-bold tracking-tight text-slate-900">
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">
               Class<span className="text-indigo-600">Mate</span>
             </span>
           </Link>
 
-          {/* Desktop navigation */}
-          <div className="hidden items-center gap-1 lg:flex">
-            {visibleItems.map((item) => {
-              const Icon = item.icon;
-
+          <div className="hidden items-center gap-0.5 lg:flex">
+            {navItems.map((item) => {
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => handleNavClick(item.href)}
                   aria-current={
-                    isActive(item.href) ? "page" : undefined
+                    isActive(item.href) ? "location" : undefined
                   }
                   className={linkClass(item.href)}
                 >
-                  <Icon size={16} />
                   {item.label}
                 </Link>
               );
             })}
           </div>
 
-          {/* Account actions */}
           <div className="flex shrink-0 items-center gap-2">
             {user ? (
               <div className="relative" ref={userMenuRef}>
@@ -333,7 +305,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
                   aria-label="Open account menu"
-                  className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-3 transition hover:bg-slate-50"
+                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 pr-3 transition hover:border-indigo-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
                   <ProfileAvatar role={role} size={32} />
 
@@ -348,7 +320,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                 {userMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-3 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                    className="absolute right-0 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10"
                   >
                     <div className="border-b border-slate-100 px-3 py-3">
                       <p className="truncate text-sm font-semibold text-slate-900">
@@ -370,7 +342,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                       href={dashboardHref}
                       role="menuitem"
                       onClick={closeMenus}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     >
                       <FiLayout size={17} />
                       Dashboard
@@ -380,7 +352,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                       href="/profile"
                       role="menuitem"
                       onClick={closeMenus}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     >
                       <FiUser size={17} />
                       My Profile
@@ -392,7 +364,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                         href={item.href}
                         role="menuitem"
                         onClick={closeMenus}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       >
                         <FiSettings size={17} />
                         {item.label}
@@ -405,7 +377,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     >
                       <FiLogOut size={17} />
                       Logout
@@ -414,17 +386,17 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                 )}
               </div>
             ) : (
-              <div className="hidden items-center gap-2 sm:flex">
+              <div className="hidden items-center gap-2 lg:flex">
                 <Link
                   href="/login"
-                  className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
-                  Log in
+                  Login
                 </Link>
 
                 <Link
                   href="/register"
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                  className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
                   Get Started
                 </Link>
@@ -437,7 +409,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 lg:hidden"
+              className="rounded-xl p-2 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 lg:hidden"
             >
               {mobileOpen ? (
                 <FiX size={23} />
@@ -450,22 +422,23 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
 
         {/* Mobile navigation */}
         {mobileOpen && (
-          <div className="border-t border-slate-200 py-4 lg:hidden">
+          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-slate-200/80 py-4 lg:hidden">
             <div className="flex flex-col gap-1">
-              {visibleItems.map((item) => {
-                const Icon = item.icon;
-
+              {navItems.map((item) => {
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={closeMenus}
+                    onClick={() => handleNavClick(item.href)}
                     aria-current={
-                      isActive(item.href) ? "page" : undefined
+                      isActive(item.href) ? "location" : undefined
                     }
-                    className={linkClass(item.href)}
+                    className={`block w-full rounded-xl px-3 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      isActive(item.href)
+                        ? "bg-indigo-50 text-indigo-700"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-indigo-700"
+                    }`}
                   >
-                    <Icon size={18} />
                     {item.label}
                   </Link>
                 );
@@ -525,7 +498,7 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                   >
                     <FiLogOut size={18} />
                     Logout
@@ -536,15 +509,15 @@ export default function Navbar({ user: initialUser = null, onLogout }) {
                   <Link
                     href="/login"
                     onClick={closeMenus}
-                    className="rounded-lg border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700"
+                    className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
-                    Log in
+                    Login
                   </Link>
 
                   <Link
                     href="/register"
                     onClick={closeMenus}
-                    className="rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                    className="rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     Get Started
                   </Link>

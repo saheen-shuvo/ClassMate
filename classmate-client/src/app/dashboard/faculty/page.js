@@ -11,11 +11,9 @@ import {
   Presentation,
   ClipboardList,
   Brain,
-  Menu,
   X,
   Plus,
   ChevronRight,
-  LogOut,
   UserRound,
   CalendarDays,
   TrendingUp,
@@ -40,6 +38,7 @@ import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
 import AIAssistant from "@/components/shared/AIAssistant";
 import NotificationCenter from "@/components/shared/NotificationCenter";
+import DashboardNavbar from "@/components/shared/DashboardNavbar";
 import { notificationTabForType } from "@/lib/notificationNavigation";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
@@ -471,14 +470,6 @@ export default function FacultyDashboardPage() {
             {!sidebarCollapsed && "Home"}
           </Link>
 
-          <button
-            onClick={handleLogout}
-            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-          >
-            <LogOut size={18} />
-            {!sidebarCollapsed && "Logout"}
-          </button>
-
           {!sidebarCollapsed && (
             <p className="mt-4 text-center text-[10px] text-slate-400">
               ClassMate Â© 2026
@@ -493,44 +484,27 @@ export default function FacultyDashboardPage() {
           sidebarCollapsed ? "lg:ml-[76px]" : "lg:ml-[260px]"
         }`}
       >
-        {/* Header */}
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              onClick={() => setMobileSidebarOpen(true)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-            >
-              <Menu size={21} />
-            </button>
-
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-slate-900 sm:text-lg">
-                {pageTitles[activePage]}
-              </h1>
-              <p className="hidden text-xs text-slate-400 sm:block">
-                Manage your academic activities and course resources.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-            <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 md:flex">
-              <CalendarDays size={15} className="text-slate-400" />
-              <span className="text-xs font-medium text-slate-600">
-                Fall Semester 2026
-              </span>
-            </div>
-
-            <NotificationCenter onSelect={(notification) => {
-              const page = notificationTabForType(notification.type);
-              if (!page) return false;
-              navigate(page);
-              return true;
-            }} />
-
-            <ProfileAvatar role="faculty" size={36} />
-          </div>
-        </header>
+        <DashboardNavbar
+          role="faculty"
+          name={facultyName}
+          title={pageTitles[activePage]}
+          description="Manage your academic activities and course resources."
+          periodLabel="Fall Semester 2026"
+          activePage={activePage}
+          onNavigate={navigate}
+          onLogout={handleLogout}
+          onOpenSidebar={() => setMobileSidebarOpen(true)}
+          notificationControl={
+            <NotificationCenter
+              onSelect={(notification) => {
+                const page = notificationTabForType(notification.type);
+                if (!page) return false;
+                navigate(page);
+                return true;
+              }}
+            />
+          }
+        />
 
         {/* Page Content */}
         <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">

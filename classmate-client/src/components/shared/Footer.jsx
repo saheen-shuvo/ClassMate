@@ -132,7 +132,7 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div id="contact" className="scroll-mt-24">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
               Get in touch
             </h3>

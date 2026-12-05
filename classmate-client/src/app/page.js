@@ -69,7 +69,7 @@ export default function HomePage() {
         <Banner />
 
         {/* Platform highlights */}
-        <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 lg:px-8">
+        <section id="about" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-6 lg:px-8">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Everything you need to{" "}
@@ -82,7 +82,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div id="how-it-works" className="grid scroll-mt-24 gap-5 md:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                 <FiUsers size={22} />
@@ -135,7 +135,7 @@ export default function HomePage() {
         </section>
 
         {/* Features */}
-        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
+        <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Designed for modern academic collaboration
