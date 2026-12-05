@@ -40,6 +40,7 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import AIAssistant from "@/components/shared/AIAssistant";
 import { notificationTabForType } from "@/lib/notificationNavigation";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
@@ -81,7 +82,7 @@ export default function StudentDashboardPage() {
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (["overview", "calendar", "courses", "available-courses", "enrollment-requests", "assignments", "attendance", "gradebook", "notes", "announcements", "presentations", "quizzes", "question-bank", "profile"].includes(hash)) {
+    if (["overview", "calendar", "courses", "available-courses", "enrollment-requests", "assignments", "attendance", "gradebook", "notes", "announcements", "presentations", "quizzes", "question-bank", "ai-assistant", "profile"].includes(hash)) {
       setActivePage(hash);
     }
   }, []);
@@ -147,6 +148,7 @@ export default function StudentDashboardPage() {
         { id: "attendance", label: "Attendance", icon: ClipboardList },
         { id: "gradebook", label: "Gradebook", icon: ClipboardList },
         { id: "notes", label: "Course Notes", icon: FileText },
+        { id: "ai-assistant", label: "AI Assistant", icon: Sparkles },
       ],
     },
     {
@@ -178,6 +180,7 @@ export default function StudentDashboardPage() {
     presentations: "Presentations",
     quizzes: "Quiz Bank",
     "question-bank": "Question Bank",
+    "ai-assistant": "AI Assistant",
     profile: "My Profile",
   };
 
@@ -691,6 +694,7 @@ export default function StudentDashboardPage() {
 
           {activePage === "quizzes" && <QuizPapersLibrary role="student" />}
           {activePage === "question-bank" && <QuestionBank role="student" />}
+          {activePage === "ai-assistant" && <AIAssistant role="student" />}
 
           {/* Profile */}
           {activePage === "profile" && (

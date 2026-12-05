@@ -38,6 +38,7 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import AIAssistant from "@/components/shared/AIAssistant";
 import NotificationCenter from "@/components/shared/NotificationCenter";
 import { notificationTabForType } from "@/lib/notificationNavigation";
 import Swal from "sweetalert2";
@@ -99,7 +100,7 @@ export default function FacultyDashboardPage() {
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (["overview", "calendar", "courses", "attendance", "gradebook", "notes", "announcements", "presentations", "assignments", "quizzes", "question-bank"].includes(hash)) {
+    if (["overview", "calendar", "courses", "attendance", "gradebook", "notes", "announcements", "presentations", "assignments", "quizzes", "question-bank", "ai-assistant"].includes(hash)) {
       setActivePage(hash);
     }
   }, []);
@@ -248,6 +249,7 @@ export default function FacultyDashboardPage() {
         { id: "assignments", label: "Assignments", icon: ClipboardList },
         { id: "quizzes", label: "Quiz Bank", icon: FileText },
         { id: "question-bank", label: "Question Bank", icon: Brain },
+        { id: "ai-assistant", label: "AI Assistant", icon: Sparkles },
       ],
     },
   ];
@@ -264,6 +266,7 @@ export default function FacultyDashboardPage() {
     presentations: "Presentation Topics",
     quizzes: "Quiz Bank",
     "question-bank": "Question Bank",
+    "ai-assistant": "AI Assistant",
   };
 
   const stats = [
@@ -950,6 +953,7 @@ export default function FacultyDashboardPage() {
 
           {activePage === "quizzes" && <QuizPapersLibrary role="faculty" />}
           {activePage === "question-bank" && <QuestionBank role="faculty" />}
+          {activePage === "ai-assistant" && <AIAssistant role="faculty" />}
         </main>
       </div>
 

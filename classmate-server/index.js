@@ -23,6 +23,7 @@ const attendanceRoutes = require("./routes/attendanceRoutes");
 const gradebookRoutes = require("./routes/gradebookRoutes");
 const questionRoutes = require("./routes/questionRoutes");
 const quizPaperRoutes = require("./routes/quizPaperRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 // Controllers / Index Initializers
 const {
@@ -59,6 +60,11 @@ const {
 } = require("./controllers/quizPaperController");
 
 const { ensureNotificationIndexes } = require("./utils/notifications");
+const {
+  backfillAIKnowledge,
+  ensureAIKnowledgeIndexes,
+} = require("./utils/aiKnowledge");
+const { ensureAIConversationIndexes } = require("./controllers/aiController");
 
 const app = express();
 
@@ -159,6 +165,7 @@ app.use("/api/attendance", attendanceRoutes);
 app.use("/api/gradebook", gradebookRoutes);
 app.use("/api/questions", questionRoutes);
 app.use("/api/quiz-papers", quizPaperRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Health check
 app.get("/", (req, res) => {
@@ -199,7 +206,16 @@ const startServer = async () => {
     await ensureGradebookIndexes();
     await ensureQuestionIndexes();
     await ensureQuizPaperIndexes();
+    await ensureAIKnowledgeIndexes();
+    await ensureAIConversationIndexes();
     startQuizPaperCreditWorker();
+    void backfillAIKnowledge(getDB()).then(({ indexed, failed }) => {
+      if (indexed || failed) {
+        console.log("AI document indexing completed:", { indexed, failed });
+      }
+    }).catch((error) => {
+      console.error("AI document indexing failed:", error.message);
+    });
 
     const PORT = process.env.PORT || 5001;
 

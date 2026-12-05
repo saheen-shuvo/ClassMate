@@ -10,6 +10,7 @@ const {
   courseIdsForUser,
   getLinkedCourse,
 } = require("../utils/courseAccess");
+const { indexQuizPaper, removeDocumentChunks } = require("../utils/aiKnowledge");
 
 const UPLOADS = "quizPaperUploads";
 const CREDITS = "contributorCredits";
@@ -448,6 +449,16 @@ const moderateQuizPaper = async (req, res) => {
       { $set: update },
     );
     if (!result.modifiedCount) return res.status(404).json({ message: "Pending quiz paper not found." });
+    let aiIndexingFailed = false;
+    if (status === "approved") {
+      try {
+        const reviewedPaper = await db.collection(UPLOADS).findOne({ _id: paperId });
+        aiIndexingFailed = !(await indexQuizPaper(db, reviewedPaper));
+      } catch (error) {
+        console.error("Index moderated quiz paper for AI error:", error.message);
+        aiIndexingFailed = true;
+      }
+    }
     let notificationFailed = false;
     try {
       await createNotifications(db, {
@@ -475,9 +486,10 @@ const moderateQuizPaper = async (req, res) => {
     }
     return res.status(200).json({
       message: notificationFailed
-        ? `Quiz paper ${status}, but the uploader could not be notified.`
-        : `Quiz paper ${status}.`,
+        ? `Quiz paper ${status}, but the uploader could not be notified.${aiIndexingFailed ? " Its PDF could not be indexed for the AI assistant." : ""}`
+        : `Quiz paper ${status}.${aiIndexingFailed ? " Its PDF could not be indexed for the AI assistant." : ""}`,
       notificationFailed,
+      aiIndexingFailed,
     });
   } catch (error) {
     console.error("Moderate quiz paper error:", error);
@@ -613,6 +625,7 @@ const deleteQuizPaper = async (req, res) => {
     if (paper.creditState === "awarding") {
       return res.status(409).json({ message: "Credit processing is underway. Retry removal after it finishes." });
     }
+    await removeDocumentChunks(db, "quizPaper", paper._id);
     const creditState = paper.status === "approved" && paper.creditState === "awarded"
       ? "reversing"
       : "none";

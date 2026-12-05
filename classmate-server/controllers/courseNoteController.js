@@ -4,6 +4,7 @@ const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
 const { createNotifications } = require("../utils/notifications");
 const { UPLOAD_DIRECTORY } = require("../middleware/courseNoteUpload");
+const { indexCourseNote, removeDocumentChunks } = require("../utils/aiKnowledge");
 const {
   canManageLegacyResource,
   canManageLinkedCourse,
@@ -207,6 +208,13 @@ const createCourseNote = async (req, res) => {
     const result = await db.collection(COLLECTION).insertOne(note);
     inserted = true;
     let notificationFailed = false;
+    let aiIndexingFailed = false;
+    try {
+      aiIndexingFailed = !(await indexCourseNote(db, { ...note, _id: result.insertedId }));
+    } catch (error) {
+      console.error("Index course note for AI error:", error.message);
+      aiIndexingFailed = true;
+    }
     try {
       await createNotifications(db, {
         recipientIds: (resolved.course.studentIds || []).filter(
@@ -224,10 +232,13 @@ const createCourseNote = async (req, res) => {
       notificationFailed = true;
     }
     res.status(201).json({
-      message: notificationFailed
-        ? "Course note uploaded, but student notifications could not be delivered."
-        : "Course note uploaded successfully.",
+      message: [
+        "Course note uploaded successfully.",
+        ...(notificationFailed ? ["Student notifications could not be delivered."] : []),
+        ...(aiIndexingFailed ? ["The PDF could not be indexed for the AI assistant."] : []),
+      ].join(" "),
       notificationFailed,
+      aiIndexingFailed,
       note: serializedNote({
         ...note,
         _id: result.insertedId,
@@ -336,12 +347,26 @@ const updateCourseNote = async (req, res) => {
 
     const updatedNote = await db.collection(COLLECTION).findOne(filter);
     let warning;
+    let aiIndexingFailed = false;
+    try {
+      aiIndexingFailed = !(await indexCourseNote(db, updatedNote));
+      if (aiIndexingFailed) {
+        warning = "The note was updated, but its PDF could not be indexed for the AI assistant.";
+      }
+    } catch (error) {
+      console.error("Reindex updated course note for AI error:", error.message);
+      aiIndexingFailed = true;
+      warning = "The note was updated, but its PDF could not be indexed for the AI assistant.";
+    }
     if (req.file) {
       try {
         await removeStoredFile(existing);
       } catch (error) {
         console.error("Remove replaced course note PDF error:", error);
-        warning = "The note was updated, but its previous PDF could not be removed.";
+        warning = [
+          warning,
+          "The note was updated, but its previous PDF could not be removed.",
+        ].filter(Boolean).join(" ");
       }
     }
 
@@ -352,6 +377,7 @@ const updateCourseNote = async (req, res) => {
         courseCode: courseUpdate.course,
         courseTitle: linkedCourseTitle,
       }),
+      aiIndexingFailed,
       warning,
     });
   } catch (error) {
@@ -391,6 +417,7 @@ const deleteCourseNote = async (req, res) => {
       }
     }
 
+    await removeDocumentChunks(db, "courseNote", note._id);
     const result = await db.collection(COLLECTION).deleteOne(filter);
     if (!result.deletedCount) {
       return res.status(404).json({ message: "Course note not found." });

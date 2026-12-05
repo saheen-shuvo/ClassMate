@@ -44,6 +44,7 @@ import QuizPapersLibrary from "@/components/shared/QuizPapersLibrary";
 import AttendanceManagement from "@/components/shared/AttendanceManagement";
 import Gradebook from "@/components/shared/Gradebook";
 import ProfileAvatar from "@/components/shared/ProfileAvatar";
+import AIAssistant from "@/components/shared/AIAssistant";
 import NotificationCenter from "@/components/shared/NotificationCenter";
 import { notificationTabForType } from "@/lib/notificationNavigation";
 import {
@@ -65,6 +66,7 @@ const PAGE_TITLES = {
   presentations: "Presentations",
   quizzes: "Quiz Bank",
   "question-bank": "Question Bank",
+  "ai-assistant": "AI Assistant",
 };
 
 const NAVIGATION = [
@@ -87,6 +89,7 @@ const NAVIGATION = [
       { id: "assignments", label: "Assignments", icon: ClipboardList },
       { id: "quizzes", label: "Quiz Bank", icon: FileText },
       { id: "question-bank", label: "Question Bank", icon: Brain },
+      { id: "ai-assistant", label: "AI Assistant", icon: Sparkles },
     ],
   },
 ];
@@ -901,6 +904,7 @@ export default function CRDashboardPage() {
 
           {activePage === "quizzes" && <QuizPapersLibrary role="cr" />}
           {activePage === "question-bank" && <QuestionBank role="cr" />}
+          {activePage === "ai-assistant" && <AIAssistant role="cr" />}
         </main>
       </div>
 
