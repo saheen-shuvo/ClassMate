@@ -6,7 +6,8 @@ const cors = require("cors");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
 
-const { connectDB, getDB } = require("./config/db");
+const { getDB } = require("./config/db");
+const { initializeDatabase } = require("./config/initializeDatabase");
 
 // Routes
 const presentationRoutes = require("./routes/presentationRoutes");
@@ -24,47 +25,6 @@ const gradebookRoutes = require("./routes/gradebookRoutes");
 const questionRoutes = require("./routes/questionRoutes");
 const quizPaperRoutes = require("./routes/quizPaperRoutes");
 const aiRoutes = require("./routes/aiRoutes");
-
-// Controllers / Index Initializers
-const {
-  ensureCourseIndexes,
-} = require("./controllers/courseController");
-
-const {
-  ensureEnrollmentIndexes,
-} = require("./controllers/enrollmentRequestController");
-
-const {
-  ensureClassScheduleIndexes,
-} = require("./controllers/classScheduleController");
-
-const {
-  ensureAttendanceIndexes,
-} = require("./controllers/attendanceController");
-
-const {
-  ensureCourseAttendanceIndexes,
-} = require("./controllers/courseAttendanceController");
-
-const {
-  ensureGradebookIndexes,
-} = require("./controllers/gradebookController");
-
-const {
-  ensureQuestionIndexes,
-} = require("./controllers/questionController");
-
-const {
-  ensureQuizPaperIndexes,
-  startQuizPaperCreditWorker,
-} = require("./controllers/quizPaperController");
-
-const { ensureNotificationIndexes } = require("./utils/notifications");
-const {
-  backfillAIKnowledge,
-  ensureAIKnowledgeIndexes,
-} = require("./utils/aiKnowledge");
-const { ensureAIConversationIndexes } = require("./controllers/aiController");
 
 const app = express();
 
@@ -99,6 +59,17 @@ app.use(
 
 // Body parser
 app.use(express.json());
+
+// Connect and initialize indexes once before sessions or API handlers access MongoDB.
+app.use(async (req, res, next) => {
+  try {
+    await initializeDatabase();
+    next();
+  } catch (error) {
+    console.error("Database initialization failed:", error.message);
+    res.status(503).json({ message: "Service temporarily unavailable." });
+  }
+});
 
 // Session configuration
 app.use(
@@ -191,41 +162,4 @@ app.get("/test-db", async (req, res) => {
   }
 });
 
-// Start server
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    // Initialize database indexes
-    await ensureCourseIndexes();
-    await ensureClassScheduleIndexes();
-    await ensureEnrollmentIndexes();
-    await ensureNotificationIndexes();
-    await ensureAttendanceIndexes();
-    await ensureCourseAttendanceIndexes();
-    await ensureGradebookIndexes();
-    await ensureQuestionIndexes();
-    await ensureQuizPaperIndexes();
-    await ensureAIKnowledgeIndexes();
-    await ensureAIConversationIndexes();
-    startQuizPaperCreditWorker();
-    void backfillAIKnowledge(getDB()).then(({ indexed, failed }) => {
-      if (indexed || failed) {
-        console.log("AI document indexing completed:", { indexed, failed });
-      }
-    }).catch((error) => {
-      console.error("AI document indexing failed:", error.message);
-    });
-
-    const PORT = process.env.PORT || 5001;
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Server startup failed:", error.message);
-    process.exit(1);
-  }
-};
-
-startServer();
+module.exports = app;

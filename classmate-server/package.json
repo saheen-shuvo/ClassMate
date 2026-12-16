@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js"
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "jobs": "node scripts/runBackgroundJobs.js"
   },
   "keywords": [],
   "author": "",

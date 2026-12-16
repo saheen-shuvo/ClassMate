@@ -101,6 +101,17 @@ export default function Footer() {
             Academic tools for every role.
           </p>
         </div>
+        <p className="mt-3 text-center text-sm text-slate-500">
+          Developed by{" "}
+          <a
+            href="https://www.saheenalamshuvo.me"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-indigo-600 transition hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+          >
+            Saheen Alam Shuvo
+          </a>
+        </p>
       </div>
     </footer>
   );

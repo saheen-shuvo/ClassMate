@@ -1,23 +1,44 @@
 
 const { MongoClient } = require("mongodb");
 
-const client = new MongoClient(process.env.MONGODB_URI);
-
+let client;
 let db;
+let connectionPromise;
 
 const connectDB = async () => {
-  try {
-    await client.connect();
+  if (connectionPromise) return connectionPromise;
 
-    db = client.db(process.env.DB_NAME);
-
-    console.log("MongoDB connected successfully!");
-
-    return db;
-  } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
+  const { MONGODB_URI, DB_NAME } = process.env;
+  if (!MONGODB_URI || !DB_NAME) {
+    throw new Error("MONGODB_URI and DB_NAME must be configured.");
   }
+
+  const connectingClient = new MongoClient(MONGODB_URI);
+  client = connectingClient;
+
+  connectionPromise = connectingClient.connect()
+    .then(() => {
+      db = connectingClient.db(DB_NAME);
+      console.log("MongoDB connected successfully!");
+      return db;
+    })
+    .catch((error) => {
+      if (client === connectingClient) {
+        client = undefined;
+        db = undefined;
+        connectionPromise = undefined;
+      }
+      return connectingClient.close()
+        .catch((closeError) => {
+          console.error("MongoDB client cleanup failed:", closeError.message);
+        })
+        .then(() => {
+          console.error("MongoDB connection failed:", error.message);
+          throw error;
+        });
+    });
+
+  return connectionPromise;
 };
 
 const getDB = () => {

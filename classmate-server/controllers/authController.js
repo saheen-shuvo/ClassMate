@@ -20,7 +20,6 @@ const register = async (req, res) => {
       return res.status(400).json({ message: "Password must be at least 8 characters." });
 
     const db = getDB();
-    await db.collection("users").createIndex({ email: 1 }, { unique: true });
 
     const existing = await db.collection("users").findOne({ email });
     if (existing) return res.status(409).json({ message: "An account with this email already exists." });

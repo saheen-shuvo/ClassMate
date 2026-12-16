@@ -7,6 +7,13 @@ import { useRouter } from "next/navigation";
 import { FiBookOpen, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 import { dashboardForRole, loginUser } from "@/lib/auth";
 
+const demoAccounts = [
+  { role: "Admin", email: "admin@gmail.com" },
+  { role: "CR", email: "bayazid@diu.edu.bd" },
+  { role: "Faculty", email: "partho@diu.edu.bd" },
+  { role: "Student", email: "dipto@diu.edu.bd" },
+];
+
 export default function Login() {
   const router = useRouter();
 
@@ -27,6 +34,11 @@ export default function Login() {
       [name]: value,
     }));
 
+    setError("");
+  };
+
+  const fillDemoAccount = (email) => {
+    setFormData({ email, password: "12345678" });
     setError("");
   };
 
@@ -162,6 +174,24 @@ export default function Login() {
             <FiArrowRight size={17} />
           </button>
         </form>
+
+        <div className="mt-6">
+          <p className="mb-3 text-center text-sm font-medium text-slate-700">
+            Try a demo account
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {demoAccounts.map(({ role, email }) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => fillDemoAccount(email)}
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-blue-700 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
+              >
+                {role}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Registration link */}
         <p className="mt-7 text-center text-sm text-slate-600">
