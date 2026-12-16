@@ -20,7 +20,7 @@ import Swal from "sweetalert2";
 import { getCurrentUser } from "@/lib/auth";
 import { getCourses } from "@/lib/courseStorage";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+const API_URL = "";
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const INITIAL_FORM = {
   courseId: "",

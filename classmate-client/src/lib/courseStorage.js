@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+const API_URL = "";
 const COURSES_URL = `${API_URL}/api/courses`;
 
 const request = async (url, options = {}) => {

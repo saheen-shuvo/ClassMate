@@ -12,8 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = "";
 
 const COURSES = [
   { code: "CSE 412", name: "Machine Learning", color: "blue" },

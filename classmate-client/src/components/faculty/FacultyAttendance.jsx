@@ -16,8 +16,7 @@ import {
   BookOpen,
 } from "lucide-react";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+const API_URL = "";
 
 const STATUS_OPTIONS = [
   { value: "present", label: "Present", color: "green" },

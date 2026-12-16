@@ -43,7 +43,7 @@ import { notificationTabForType } from "@/lib/notificationNavigation";
 import Swal from "sweetalert2";
 import { getCurrentUser, logoutUser, dashboardForRole } from "@/lib/auth";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = "";
 
 export default function FacultyDashboardPage() {
   const [activePage, setActivePage] = useState("overview");

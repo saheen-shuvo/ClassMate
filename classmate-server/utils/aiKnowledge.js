@@ -1,5 +1,6 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { CanvasFactory } = require("pdf-parse/worker");
 const { PDFParse } = require("pdf-parse");
 const { getDB } = require("../config/db");
 const { UPLOAD_DIRECTORY: NOTE_UPLOAD_DIRECTORY } = require("../middleware/courseNoteUpload");
@@ -27,6 +28,7 @@ const ensureAIKnowledgeIndexes = async () => {
 const extractPdfText = async (filePath) => {
   const parser = new PDFParse({
     data: new Uint8Array(await fs.readFile(filePath)),
+    CanvasFactory,
   });
   try {
     const result = await parser.getText();
