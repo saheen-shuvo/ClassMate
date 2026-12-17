@@ -39,7 +39,7 @@ if (process.env.NODE_ENV === "production") {
 
 // CORS configuration
 const allowedOrigins = [
-  "http://localhost:3000",
+  "https://classmate-client.vercel.app",
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
